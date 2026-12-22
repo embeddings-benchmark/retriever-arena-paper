@@ -66,7 +66,7 @@ for x, name, scores, color in ((0, "Arena", gym, GYM), (1, "Users", None, INK), 
         rho = spearmanr(scores, [human[m] for m in arena_models])[0]
         ax.text(.22 if x == 0 else 1.78, 9.0, f"ρ = {rho:.2f}".replace("0.", "."), ha="center", va="top", fontsize=12,
                 fontweight="bold", color=color)
-icon(ax, "mascot", 0, -1.55, 21), icon(ax, "people", 1, -1.5, 31)
+icon(ax, "mascot", 0, -.85, 20, align=(.5, 0)), icon(ax, "people", 1, -.85, 31, align=(.5, 0))
 ax.set_ylim(9.9, -2.3), ax.set_xlim(-1.3, 3.3)
 ax.axis("off")
 save(fig, "humans")

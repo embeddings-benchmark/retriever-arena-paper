@@ -41,7 +41,7 @@ for m in models:
 ax.text(.03, -0.3, "MTEB's labels", ha="right", fontsize=9.5, fontweight="bold", color=INK)
 ax.text(.97, -0.3, "Retriever Arena", ha="left", fontsize=9.5, fontweight="bold", color=GYM)
 for dog, m in (("golden", "Qwen/Qwen3-Embedding-8B"), ("cream", "Qwen/Qwen3-Embedding-4B"), ("black", "Linq-AI-Research/Linq-Embed-Mistral")):
-    icon(ax, dog, .5, by_gym[m], 14)
+    icon(ax, dog, .5, by_gym[m] - .06, 13)
 ax.set_xlim(-1.05, 2.05)
 ax.set_ylim(TOP + 2.5, -1.0)
 ax.axis("off")
