@@ -70,7 +70,7 @@ x = np.arange(len(SUITES) + 1)
 groups = list(SUITES.items()) + [("All", TASKS)]
 for k, (name, color) in enumerate((("labels", GRAY), ("gym", GYM))):
     vals = [np.mean([by[t][name] for t in tasks]) for _, tasks in groups]
-    ax.bar(x + (k - .5) * .38, vals, width=.38, color=color, label="Labels" if name == "labels" else "MTEB Gym")
+    ax.bar(x + (k - .5) * .38, vals, width=.38, color=color, label="Labels" if name == "labels" else "Retriever Arena")
     for xi, v in zip(x, vals):
         ax.text(xi + (k - .5) * .38, v + 1.5, f"{v:.0f}", ha="center", fontsize=10, fontweight="bold", color=GYM if k else INK)
 ax.set_xticks(x, [g for g, _ in groups])

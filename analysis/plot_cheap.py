@@ -43,7 +43,7 @@ ax.text(0.04, 0.96, f"Same ranking: ρ = {rho:.3f}".replace("0.", "."), transfor
         fontsize=12, fontweight="bold", color=GYM)
 ax.text(0.04, 0.85, f"with {calls_full / calls_cheap:.0f}× fewer judge calls\n({calls_full / 1e3:.0f}k → {calls_cheap / 1e3:.0f}k)",
         transform=ax.transAxes, va="top", fontsize=9, color=INK, linespacing=1.3)
-ax.set_xlabel("Gym score with 100 queries per task")
-ax.set_ylabel("Gym score with 10 queries")
+ax.set_xlabel("Arena score with 100 queries per task")
+ax.set_ylabel("Arena score with 10 queries")
 
 save(fig, "cheap")

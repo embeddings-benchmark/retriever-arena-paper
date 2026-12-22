@@ -29,7 +29,7 @@ def draw(ax, color):
     for i, m in enumerate(top):  # the top three are the same by both: numbered here, named below right
         ax.annotate(f"{i + 1}", (by_label[m], by_gym[m]), xytext=(-5, 2), textcoords="offset points", fontsize=9,
                     color=INK, ha="right", va="bottom")
-    names = "\n".join(f"{i + 1}  {m.split('/')[-1].replace('-Embedding', '').replace('-Embed', '')}"  # short, as in Fig. 1
+    names = "\n".join(f"{i + 1}  {m.split('/')[-1].replace('-Embedding', '-Emb').replace('-Embed', '')}"  # short, as in Fig. 1
                       for i, m in enumerate(top))
     ax.text(.99, .03, "Top 3 by both\n" + names, transform=ax.transAxes, ha="right", va="bottom", fontsize=9,
             color=INK, linespacing=1.3)
@@ -40,7 +40,7 @@ def draw(ax, color):
     ax.set_xlim(29.2, -0.2)
     ax.set_ylim(29.2, -0.2)
     ax.set_xlabel("Rank by MTEB's labels")
-    ax.set_ylabel("Rank by MTEB Gym")
+    ax.set_ylabel("Rank by Retriever Arena")
 
 
 paper_style()

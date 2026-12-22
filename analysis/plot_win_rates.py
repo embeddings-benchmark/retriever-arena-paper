@@ -2,7 +2,7 @@
 
 JEV-27B comparing two models' top 10 for the same generated query (DeepSeek-V4-Flash), pooled over the 28 tasks; each
 cell is the row model's mean chance of winning against the column model (score_a in the published verdicts, judged in
-both orders). Models are ordered by the gym's overall rank."""
+both orders). Models are ordered by the arena's overall rank."""
 
 import glob
 import json
@@ -53,5 +53,5 @@ for side in ax.spines.values():
 bar = fig.colorbar(im, ax=ax, fraction=0.035, pad=0.02, ticks=[0, 0.5, 1])
 bar.ax.set_yticklabels(["row loses", "even", "row wins"], fontsize=9)
 bar.outline.set_visible(False)
-ax.set_xlabel("Ordered by the gym's overall rank, best first", fontsize=9.5, color=INK, labelpad=6)
+ax.set_xlabel("Ordered by the arena's overall rank, best first", fontsize=9.5, color=INK, labelpad=6)
 save(fig, "win_rates")

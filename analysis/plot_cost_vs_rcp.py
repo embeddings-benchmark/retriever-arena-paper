@@ -47,7 +47,7 @@ ratio = hours["RCP-nDCG"] / hours["Gym"]
 print("ratio of medians", med["RCP-nDCG"] / med["Gym"], "median per-task ratio", np.median(ratio), "min", ratio.min(), "max", ratio.max(),
       "ratio of totals", hours["RCP-nDCG"].sum() / hours["Gym"].sum())
 a.text(1, med["RCP-nDCG"] * .5, f"{med['RCP-nDCG'] / med['Gym']:.0f}× less\nGPU time", ha="center", va="center", fontsize=9, color=INK, bbox=dict(facecolor="white", edgecolor="none", pad=1.5), zorder=4)
-a.set_xticks([0, 1]); a.set_xticklabels(["RCP-nDCG", "Gym"]); a.tick_params(axis="x", length=0)
+a.set_xticks([0, 1]); a.set_xticklabels(["RCP-nDCG", "Arena"]); a.tick_params(axis="x", length=0)
 top = np.ceil(np.percentile(hours["RCP-nDCG"], 75)) + 1
 a.set_ylim(0, top); a.set_yticks(np.arange(0, top + .1, 2)); a.set_ylabel("GPU-hours per task")
 a.yaxis.grid(True, **GRID); a.set_axisbelow(True)
@@ -60,7 +60,7 @@ for i, (name, key) in enumerate((("RCP-nDCG", "RCP-nDCG"), ("Gym", "Gym pointwis
     b.text(i, hi + 1.5, f"{rate:.0f}%", ha="center", va="bottom", fontsize=10, fontweight="bold")
 b.axhline(50, color=INK, lw=.8, ls=(0, (1, 2)), zorder=3)
 b.text(.5, 52, "chance", ha="center", va="bottom", fontsize=9, color=INK, bbox=dict(facecolor="white", edgecolor="none", pad=1), zorder=4)
-b.set_xticks([0, 1]); b.set_xticklabels(["RCP-nDCG", "Gym"]); b.tick_params(axis="x", length=0)
+b.set_xticks([0, 1]); b.set_xticklabels(["RCP-nDCG", "Arena"]); b.tick_params(axis="x", length=0)
 b.set_ylim(0, 100); b.set_yticks([0, 25, 50, 75, 100]); b.set_ylabel("Contests (%)")
 b.yaxis.grid(True, **GRID); b.set_axisbelow(True)
 b.set_title("(b) Agreement", loc="left")

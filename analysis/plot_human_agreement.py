@@ -31,7 +31,7 @@ d = d[d.human_verdict.isin(["A", "B"])]
 cluster = (d.suite + "|" + d.dataset + "|" + d.query_id.astype(str)).to_numpy()
 verdict = d.human_verdict.to_numpy()
 METHODS = {  # name: (signed margin, A minus B), color
-    "Gym": ((d.pointwise_a - d.pointwise_b).to_numpy(), GYM),
+    "Arena": ((d.pointwise_a - d.pointwise_b).to_numpy(), GYM),
     "RCP-nDCG": (d.d_rcp_shown.to_numpy(), RCP),
     "Labels": (d.d_ndcg_shown.to_numpy(), GRAY),
 }
@@ -82,10 +82,10 @@ b.axhline(0, color=INK, lw=.6)
 b.axhspan(-10, 0, color="#f0eeef", lw=0, zorder=0)  # where the gym would pick the other model
 right = sum(p["gym_real_pointwise"] > 0 for p in pairs if p["holm"])
 total = sum(p["holm"] for p in pairs)
-b.text(29.5, 6, f"Gym agrees on\n{'all ' if right == total else ''}{right} of {total}\nsignificant pairs", ha="right",
+b.text(29.5, 6, f"Arena agrees on\n{'all ' if right == total else ''}{right} of {total}\nsignificant pairs", ha="right",
        va="center", fontsize=10, fontweight="bold", color=GYM, linespacing=1.15)
 b.legend(loc="upper left", fontsize=9, handletextpad=.1, borderaxespad=.2, markerscale=1.3)
 b.set_xlabel("NIST's gap (nDCG@10 × 100)")
-b.set_ylabel("Gym's gap (× 100)")
+b.set_ylabel("Arena's gap (× 100)")
 b.set_xlim(0, None), b.set_ylim(-6, None)
 save(fig, "trec_pairs")

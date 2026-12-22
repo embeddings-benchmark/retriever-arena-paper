@@ -17,7 +17,7 @@ by_gym = dict(zip(models, rankdata([-np.mean([per_task[t][m] for t in TASKS]) fo
 by_label = dict(zip(models, rankdata([-np.mean([labels(t)[m] for t in TASKS]) for m in models])))
 TOP = 10
 name = lambda m: (m.split("/")[-1].replace("baseline-bm25s", "BM25").replace("jina-embeddings-", "jina-")
-                  .replace("-instruct", "").replace("-2.0-en", "-2.0").replace("-Embedding", "")
+                  .replace("-instruct", "").replace("-2.0-en", "-2.0").replace("-Embedding", "-Emb")
                   .replace("-Embed", "").replace("-embedding", ""))  # short names, as in Figure 1
 
 paper_style()
@@ -39,7 +39,7 @@ for m in models:
             ax.text(x + (-0.04 if x == 0 else 0.04), y, f"{int(r)}", ha="right" if x == 0 else "left", va="center",
                     fontsize=9, color=GRAY)
 ax.text(.03, -0.3, "MTEB's labels", ha="right", fontsize=9.5, fontweight="bold", color=INK)
-ax.text(.97, -0.3, "MTEB Gym", ha="left", fontsize=9.5, fontweight="bold", color=GYM)
+ax.text(.97, -0.3, "Retriever Arena", ha="left", fontsize=9.5, fontweight="bold", color=GYM)
 ax.set_xlim(-1.05, 2.05)
 ax.set_ylim(TOP + 2.5, -1.0)
 ax.axis("off")
