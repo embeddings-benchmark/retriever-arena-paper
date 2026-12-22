@@ -9,7 +9,7 @@ import numpy as np
 from scipy.stats import rankdata, spearmanr
 
 from common import GENERATOR, JUDGE, TASKS, arena_battles, labels, ratings, records
-from plots import paper_style, GYM, GRAY, INK, save
+from plots import paper_style, GYM, GRAY, INK, icon, save
 
 IN_BOTH = {"intfloat/e5-mistral-7b-instruct": "e5-mistral-7b", "Alibaba-NLP/gte-Qwen2-7B-instruct": "gte-Qwen2-7B",
            "intfloat/multilingual-e5-large-instruct": "mE5-large",
@@ -51,7 +51,7 @@ by_human = rankdata([-human[m] for m in arena_models])
 # a slope chart as in Schmidt et al.'s Figure 5: the people's ranking in the middle, the gym's on the left and the
 # labels' on the right, with each model named at both outer ends; a line joins a model's places
 paper_style()
-fig, ax = plt.subplots(figsize=(3.03, 2.25), layout="constrained")
+fig, ax = plt.subplots(figsize=(3.03, 2.5), layout="constrained")
 gym_rank = rankdata([-s for s in gym])
 lab_rank = rankdata([-s for s in lab])
 for m, h, g, l in zip(arena_models, by_human, gym_rank, lab_rank):
@@ -66,6 +66,7 @@ for x, name, scores, color in ((0, "Arena", gym, GYM), (1, "Users", None, INK), 
         rho = spearmanr(scores, [human[m] for m in arena_models])[0]
         ax.text(.22 if x == 0 else 1.78, 9.0, f"ρ = {rho:.2f}".replace("0.", "."), ha="center", va="top", fontsize=12,
                 fontweight="bold", color=color)
-ax.set_ylim(9.9, -.5), ax.set_xlim(-1.3, 3.3)
+icon(ax, "mascot", 0, -1.55, 21), icon(ax, "people", 1, -1.5, 31)
+ax.set_ylim(9.9, -2.3), ax.set_xlim(-1.3, 3.3)
 ax.axis("off")
 save(fig, "humans")

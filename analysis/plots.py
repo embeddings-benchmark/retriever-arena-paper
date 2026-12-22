@@ -4,6 +4,8 @@ One colour per method in every figure: burgundy is the gym and the only strong c
 neutral RCP-nDCG. Where a figure shows the gym on both kinds of queries, synthetic queries (what it uses) are burgundy
 and the original queries a lighter tint of it."""
 
+from pathlib import Path
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -80,6 +82,16 @@ def paper_style():
         "lines.markersize": 4.5,
         "savefig.pad_inches": .02,
     })
+
+
+def icon(ax, name, x, y, width, transform=None, align=(.5, .5)):
+    """Draw a mascot (analysis/mascot/NAME.png) at (x, y), width in points. The dogs are models, coloured as in Figure 1."""
+    from matplotlib.offsetbox import AnnotationBbox, OffsetImage
+    image = plt.imread(Path(__file__).parent / "mascot" / f"{name}.png")
+    box = OffsetImage(image, zoom=width / image.shape[1], dpi_cor=True, resample=True)
+    box.image.axes = ax
+    ax.add_artist(AnnotationBbox(box, (x, y), xycoords=transform or ax.transData, frameon=False, pad=0,
+                                 box_alignment=align, annotation_clip=False, zorder=6))
 
 
 def save(fig, name):

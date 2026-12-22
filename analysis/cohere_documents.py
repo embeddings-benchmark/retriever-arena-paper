@@ -22,7 +22,7 @@ from huggingface_hub import hf_hub_download
 
 from cohere_humans import REPO, REVISION
 from common import DATA, interval, save_csv
-from plots import GYM, GRAY, INK, RCP, paper_style, save
+from plots import GYM, GRAY, INK, RCP, paper_style, icon, save
 
 
 def load(name):
@@ -109,5 +109,6 @@ a.text(6.85, -21, "Labelled", ha="center", va="top", fontsize=9.5, color=GRAY, t
 a.set_xlim(-.7, 8.1), a.set_ylim(0, 105)
 a.set_yticks([0, 50, 100])
 a.set_ylabel("Rated useful (%)")
+icon(a, "owl", .55, 72, 40)
 
 save(fig, "document_grades")

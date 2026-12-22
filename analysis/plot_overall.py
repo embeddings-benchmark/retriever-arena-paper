@@ -9,7 +9,7 @@ import numpy as np
 from scipy.stats import rankdata
 
 from common import GENERATOR, JUDGE, TASKS, labels, overall_agreement, ratings, records
-from plots import GRAY, INK, MAIN, paper_style, save
+from plots import GRAY, INK, MAIN, icon, paper_style, save
 
 R = records()
 per_task = {t: ratings(R[(JUDGE, "pointwise", GENERATOR)][t]) for t in TASKS}
@@ -29,9 +29,11 @@ def draw(ax, color):
     for i, m in enumerate(top):  # the top three are the same by both: numbered here, named below right
         ax.annotate(f"{i + 1}", (by_label[m], by_gym[m]), xytext=(-5, 2), textcoords="offset points", fontsize=9,
                     color=INK, ha="right", va="bottom")
+    for i, dog in enumerate(("golden", "cream", "black")):
+        icon(ax, dog, .45, .245 - .092 * i, 12.5, transform=ax.transAxes)
     names = "\n".join(f"{i + 1}  {m.split('/')[-1].replace('-Embedding', '-Emb').replace('-Embed', '')}"  # short, as in Fig. 1
                       for i, m in enumerate(top))
-    ax.text(.99, .03, "Top 3 by both\n" + names, transform=ax.transAxes, ha="right", va="bottom", fontsize=9,
+    ax.text(.505, .03, "Top 3 by both\n" + names, transform=ax.transAxes, ha="left", va="bottom", fontsize=9,
             color=INK, linespacing=1.3)
     ax.text(.04, .96, f"Spearman ρ = {rho:.2f}".replace("0.", "."), transform=ax.transAxes, fontsize=11, fontweight="bold",
             color=color, va="top")

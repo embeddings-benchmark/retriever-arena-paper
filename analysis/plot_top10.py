@@ -8,7 +8,7 @@ import numpy as np
 from scipy.stats import rankdata
 
 from common import GENERATOR, JUDGE, TASKS, labels, ratings, records
-from plots import ORANGE, GRAY, INK, GYM, paper_style, save
+from plots import ORANGE, GRAY, INK, GYM, icon, paper_style, save
 
 R = records()
 per_task = {t: ratings(R[(JUDGE, "pointwise", GENERATOR)][t]) for t in TASKS}
@@ -40,6 +40,8 @@ for m in models:
                     fontsize=9, color=GRAY)
 ax.text(.03, -0.3, "MTEB's labels", ha="right", fontsize=9.5, fontweight="bold", color=INK)
 ax.text(.97, -0.3, "Retriever Arena", ha="left", fontsize=9.5, fontweight="bold", color=GYM)
+for dog, m in (("golden", "Qwen/Qwen3-Embedding-8B"), ("cream", "Qwen/Qwen3-Embedding-4B"), ("black", "Linq-AI-Research/Linq-Embed-Mistral")):
+    icon(ax, dog, .5, by_gym[m], 14)
 ax.set_xlim(-1.05, 2.05)
 ax.set_ylim(TOP + 2.5, -1.0)
 ax.axis("off")
