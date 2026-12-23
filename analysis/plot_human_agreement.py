@@ -70,22 +70,27 @@ a.set_ylabel("Annotators agree (%)")
 fig.legend(loc="outside upper center", ncol=3, handlelength=1.3, columnspacing=1.2, handletextpad=.4, fontsize=9)
 save(fig, "blind_margin")
 
-fig, b = plt.subplots(figsize=(3.03, 2.05), layout="constrained")
+fig, b = plt.subplots(figsize=(3.03, 2.45), layout="constrained")
 
 pairs = json.loads((DATA / "trec_dl" / "pair_gaps.json").read_text())
-for sig in (False, True):
-    pts = [p for p in pairs if p["holm"] == sig]
-    b.scatter([100 * p["nist_gap"] for p in pts], [100 * p["gym_real_pointwise"] for p in pts],
-              s=9 if sig else 6, color=GYM if sig else LIGHT, edgecolor="white" if sig else "none", lw=.3,
-              zorder=3 if sig else 2, label="clear winner" if sig else "too close to call")
+gap = lambda p: (100 * p["nist_gap"], 100 * p["gym_real_pointwise"])
+groups = [  # name, pairs, style (three groups, as in Schmidt et al.'s Figure 7b)
+    ("NIST-decisive", [p for p in pairs if p["holm"]], dict(s=13, fc=GYM, ec="white", lw=.3, zorder=4)),
+    ("only Arena decisive", [p for p in pairs if p["arena_holm"] and not p["holm"]], dict(s=11, fc="none", ec="#b9788c", lw=.8, zorder=3)),
+    ("neither", [p for p in pairs if not p["arena_holm"] and not p["holm"]], dict(s=9, fc="none", ec="#c4bfbd", lw=.6, zorder=2)),
+]
+for name, pts, style in groups:
+    b.scatter(*zip(*map(gap, pts)), label=f"{name} ({len(pts)})", **style)
+b.plot([0, 31], [0, 31], color=GRAY, lw=.7, ls=(0, (3, 3)), zorder=1)
 b.axhline(0, color=INK, lw=.6)
-b.axhspan(-10, 0, color="#f0eeef", lw=0, zorder=0)  # where the gym would pick the other model
-right = sum(p["gym_real_pointwise"] > 0 for p in pairs if p["holm"])
-total = sum(p["holm"] for p in pairs)
-b.text(29.5, 6, f"Arena picks the\nexperts' winner in\n{'all ' if right == total else ''}{right} pairs", ha="right",
-       va="center", fontsize=10, fontweight="bold", color=GYM, linespacing=1.15)
-b.legend(loc="upper left", fontsize=9, handletextpad=.1, borderaxespad=.2, markerscale=1.3)
-b.set_xlabel("Experts' gap (nDCG@10 × 100)")
+decisive = groups[0][1]
+right = sum(p["gym_real_pointwise"] > 0 for p in decisive)
+assert right == len(decisive)
+b.text(31, -4.2, f"Arena picks NIST's winner\non all {right} NIST-decisive pairs", ha="right", va="center", fontsize=9,
+       fontweight="bold", color=GYM, linespacing=1.15)
+b.legend(loc="upper left", fontsize=9, handletextpad=.1, borderaxespad=.1, markerscale=1.3, labelspacing=.25)
+b.set_xlabel("NIST's gap (nDCG@10 × 100)")
 b.set_ylabel("Arena's gap (× 100)")
-b.set_xlim(0, None), b.set_ylim(-6, None)
+b.set_xlim(-.7, 31.5), b.set_ylim(-7.5, 41)
+b.set_yticks([0, 10, 20, 30])
 save(fig, "trec_pairs")
