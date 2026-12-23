@@ -77,15 +77,15 @@ for sig in (False, True):
     pts = [p for p in pairs if p["holm"] == sig]
     b.scatter([100 * p["nist_gap"] for p in pts], [100 * p["gym_real_pointwise"] for p in pts],
               s=9 if sig else 6, color=GYM if sig else LIGHT, edgecolor="white" if sig else "none", lw=.3,
-              zorder=3 if sig else 2, label="NIST-significant" if sig else "not significant")
+              zorder=3 if sig else 2, label="clear winner" if sig else "too close to call")
 b.axhline(0, color=INK, lw=.6)
 b.axhspan(-10, 0, color="#f0eeef", lw=0, zorder=0)  # where the gym would pick the other model
 right = sum(p["gym_real_pointwise"] > 0 for p in pairs if p["holm"])
 total = sum(p["holm"] for p in pairs)
-b.text(29.5, 6, f"Arena agrees on\n{'all ' if right == total else ''}{right} of {total}\nsignificant pairs", ha="right",
+b.text(29.5, 6, f"Arena picks the\nexperts' winner in\n{'all ' if right == total else ''}{right} pairs", ha="right",
        va="center", fontsize=10, fontweight="bold", color=GYM, linespacing=1.15)
 b.legend(loc="upper left", fontsize=9, handletextpad=.1, borderaxespad=.2, markerscale=1.3)
-b.set_xlabel("NIST's gap (nDCG@10 × 100)")
+b.set_xlabel("Experts' gap (nDCG@10 × 100)")
 b.set_ylabel("Arena's gap (× 100)")
 b.set_xlim(0, None), b.set_ylim(-6, None)
 save(fig, "trec_pairs")
