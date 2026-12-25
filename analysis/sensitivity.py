@@ -65,16 +65,21 @@ for suffix in ("", "_holm"):
 
 paper_style()
 by = {r["task"]: r for r in rows}
-fig, ax = plt.subplots(figsize=(3.05, 1.55))
-x = np.arange(len(SUITES) + 1)
-groups = list(SUITES.items()) + [("All", TASKS)]
+groups = [("MTEB (10 tasks)", SUITES["MTEB"]), ("BRIGHT (12 tasks)", SUITES["BRIGHT"]),
+          ("Other domains (6 tasks)", SUITES["Other"]), ("All 28 tasks", TASKS)]
+fig, ax = plt.subplots(figsize=(3.05, 2.1), layout="constrained")
+y = np.array([0, 1, 2, 3.25])   # the average stands apart from the groups
 for k, (name, color) in enumerate((("labels", GRAY), ("gym", GYM))):
     vals = [np.mean([by[t][name] for t in tasks]) for _, tasks in groups]
-    ax.bar(x + (k - .5) * .38, vals, width=.38, color=color, label="Labels" if name == "labels" else "Retriever Arena")
-    for xi, v in zip(x, vals):
-        ax.text(xi + (k - .5) * .38, v + 1.5, f"{v:.0f}", ha="center", fontsize=10, fontweight="bold", color=GYM if k else INK)
-ax.set_xticks(x, [g for g, _ in groups])
-ax.set_ylim(0, 100), ax.set_yticks([0, 25, 50, 75, 100])
-ax.set_ylabel("Pairs separated (%)")
-ax.legend(loc="lower left", bbox_to_anchor=(0, .98), fontsize=9, ncol=2, handlelength=1, borderaxespad=0)
+    ax.barh(y + (k - .5) * .4, vals, height=.38, color=color, label="Labels" if name == "labels" else "Arena")
+    for yi, v in zip(y, vals):
+        ax.text(v + 1.5, yi + (k - .5) * .4, f"{v:.0f}%", va="center", fontsize=9, fontweight="bold", color=GYM if k else INK)
+ax.set_yticks(y, [g for g, _ in groups], fontsize=8.5)
+ax.get_yticklabels()[-1].set_fontweight("bold")
+ax.tick_params(axis="y", length=0)
+ax.invert_yaxis()
+ax.set_xlim(0, 100), ax.set_xticks([0, 25, 50, 75, 100])
+ax.tick_params(axis="x", labelsize=8.5)
+ax.set_xlabel("Model pairs separated (%)", fontsize=9)
+fig.legend(*ax.get_legend_handles_labels(), loc="outside upper center", fontsize=9, ncol=2, handlelength=1)
 save(fig, "sensitivity")
