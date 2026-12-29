@@ -147,3 +147,10 @@ analysis, written before it was run). No other file changed.
 ```
 ce9afdc9378a248e4e2dbe7b300c122e292bfa29b95b020aa98133226a8317ed  PREREGISTRATION.md
 ```
+
+2026-12-29 (UTC). `PREREGISTRATION.md` gained one more dated entry (an exploratory
+analysis, written before it was run). No other file changed.
+
+```
+03bfef9470ccf8e1d68a8207fa225ea3ba906748c2daa421bb2c65facf3ec7d4  PREREGISTRATION.md
+```
