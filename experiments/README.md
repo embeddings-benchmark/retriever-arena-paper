@@ -33,6 +33,11 @@ Set `LARMOR_DATA` to a folder for its files.
 2. `flan.py` runs LARMOR's judgments and setwise lists with FLAN-T5-XXL, and `jev.py URL` runs them with JEV-27B.
 3. `score.py` ranks the models with them.
 
+## `judges/`: the judges against human judgments
+
+1. `judge.py --judge NAME --url URL --out FOLDER` grades the text contests of the reranker study and the TREC Deep Learning results with one judge, and measures its speed. It needs the files of `trec_dl/` and `reranker_study/`.
+2. `analyze.py` compares the judges.
+
 ## `rcp/`: RCP-nDCG on the arena's pools
 
 1. `export_pools.py` writes the queries, documents and results of each task in the format of [rcp-ndcg](https://github.com/cohere-ai/rcp-ndcg).
