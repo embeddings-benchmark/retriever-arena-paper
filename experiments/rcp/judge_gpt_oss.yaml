@@ -1,0 +1,3 @@
+# gpt-oss-120b with the authors' recipe. base_url takes a list when several servers share the work.
+recipe: gpt-oss-120b
+base_url: http://127.0.0.1:8000/v1

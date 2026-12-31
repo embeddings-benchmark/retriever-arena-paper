@@ -1,7 +1,7 @@
-"""How the number of models compared changes agreement: the gym ranks 5, 10, 15 or 20 of the 28 models.
+"""How the number of models compared changes agreement: the arena ranks 5, 10, 15 or 20 of the 28 models.
 
 JEV-27B pointwise, from the published grades. For each task, 20 random sets of models (seeds 0-19). Each query's ideal
-list comes only from the documents the chosen models returned, as if the gym had been run on those models alone."""
+list comes only from the documents the chosen models returned, as if the arena had been run on those models alone."""
 
 import numpy as np
 

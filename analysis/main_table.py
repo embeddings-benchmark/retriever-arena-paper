@@ -1,4 +1,4 @@
-"""Main table: how well the gym's ranking of the 28 models agrees with each task's labels.
+"""Main table: how well the arena's ranking of the 28 models agrees with each task's labels.
 
 JEV-27B judges. Queries are the task's own or written by DeepSeek-V4-Flash. Agreement is the Spearman correlation per
 task, averaged over the 28 tasks, with a 95% bootstrap interval over tasks.
@@ -29,7 +29,7 @@ mean, low, high = mean_ci(rcp_task)
 rows.append({"Judging": "RCP-nDCG", "Queries": "original", "Overall": overall_agreement({t: rcp[t] for t in TASKS}),
              "Per task": mean, "95% CI": interval(low, high)})
 write("main_table", rows, bold={1}, rules={2, 4}, caption="Agreement with the labels' ranking: of the overall ranking over 28 tasks, and on each task averaged over "
-      "the 28 (with a 95\\% bootstrap interval over tasks). Gym judges with JEV-27B; RCP-nDCG "
+      "the 28 (with a 95\\% bootstrap interval over tasks). Arena judges with JEV-27B; RCP-nDCG "
       "\\citep{schmidt2026rcp} with its own recipe (gpt-oss-120b) on the original queries.")
 
 tex = TABLES / "main_table.tex"  # five columns and a long method name: tighter spacing to fit a column

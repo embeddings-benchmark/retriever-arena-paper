@@ -1,6 +1,6 @@
 """The label references: nDCG@10 of each model against the task's own relevance labels, on the 100 original queries
-the gym sampled (seed 0), scored with mteb's own metric code. Rebuilt from the published predictions table in
-mteb/gym-runs (top 100 documents per query, enough for nDCG@10) and the task's qrels as mteb loads them.
+the arena sampled (seed 0), scored with mteb's own metric code. Rebuilt from the published predictions table in
+mteb/retriever-arena-runs (top 100 documents per query, enough for nDCG@10) and the task's qrels as mteb loads them.
 
 The three BRIGHT tasks with excluded documents drop each query's excluded documents from every list before scoring,
 as mteb does (excluded_ids in mteb/BRIGHT's examples).
@@ -14,10 +14,8 @@ import logging
 import sys
 import warnings
 
-from huggingface_hub import hf_hub_download
-
-from common import DATA, GYM_RUNS, TASKS
-from mteb_gym import corpus as corpus_mod
+from common import DATA, TASKS, predictions
+from retriever_arena import corpus as corpus_mod
 
 warnings.filterwarnings("ignore")
 logging.disable(logging.WARNING)
@@ -42,7 +40,7 @@ def rebuild(task: str) -> dict[str, float]:
     corp = corpus_mod.load(task)
     skip = excluded(task)
     runs: dict[str, dict[str, dict[str, float]]] = {}
-    for line in open(hf_hub_download(GYM_RUNS, f"tables/predictions/{task}.jsonl", repo_type="dataset")):
+    for line in predictions(task):
         p = json.loads(line)
         if p["generator"] != "original":
             continue

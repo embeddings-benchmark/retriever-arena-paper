@@ -1,8 +1,29 @@
-# MTEB Gym paper
+# Retriever Arena: paper
 
-Scripts for the tables in the MTEB Gym paper. Each script in `analysis/` writes one table to `tables/`.
+The analyses, figures and experiments behind the paper on [Retriever Arena](https://github.com/embeddings-benchmark/retriever-arena), which ranks embedding models on any corpus without relevance labels.
+
+| Folder | What it holds |
+| --- | --- |
+| `analysis/` | One script per table or figure |
+| `tables/`, `figures/` | What those scripts write |
+| `data/` | Their inputs that are not in the repositories below |
+| `experiments/` | The experiments that made `data/`, described in [`experiments/README.md`](experiments/README.md) |
+| `human_study/` | Hashes of the human study's plan, recorded before the first rating |
+
+The arena's records are in [retriever-arena-results](https://github.com/embeddings-benchmark/retriever-arena-results). Its queries, search results, grades and verdicts are in [mteb/retriever-arena-runs](https://huggingface.co/datasets/mteb/retriever-arena-runs).
+
+## Reproduce a table or figure
 
 ```bash
 uv venv -p 3.12 && uv pip install -r pyproject.toml
-cd analysis && python main_table.py
+cd analysis
+../.venv/bin/python main_table.py      # writes tables/main_table.csv and .tex
+../.venv/bin/python plot_overall.py    # writes figures/overall.pdf and .png
 ```
+
+Each script starts with a description of what it computes. The records, grades and corpora download by themselves. To use local copies instead, set:
+
+- `ARENA_RESULTS`: the `results/` folder of retriever-arena-results
+- `ARENA_RUNS_LOCAL`: a copy of mteb/retriever-arena-runs
+
+`plot_cost.py`, `plot_per_task.py` and `sensitivity.py` read tables that are already in `tables/`. Set `RECOMPUTE=1` to make `sensitivity.py` compute its table again.

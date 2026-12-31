@@ -1,4 +1,4 @@
-"""How many queries are needed: agreement with the labels when the gym uses only 10, 25 or 50 of the 100 queries.
+"""How many queries are needed: agreement with the labels when the arena uses only 10, 25 or 50 of the 100 queries.
 
 JEV-27B pointwise. For each task, 20 random draws of queries (seeds 0-19), and the models are ranked by their mean nDCG
 on the drawn queries. A task with fewer queries than a count uses all it has."""

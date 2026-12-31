@@ -1,6 +1,6 @@
 """Per-task agreement with the labels, for the per-task figure and the per-task lines of the cost figure.
 
-For each task: the gym's agreement with the labels' ranking with generated and original queries (JEV-27B,
+For each task: the arena's agreement with the labels' ranking with generated and original queries (JEV-27B,
 pointwise), and the control in which every document without a label gets grade 0, so that only the judge's grades of
 labelled documents separate the models (original queries). Also the per-task agreement of each judge size and query
 writer. Writes tables/per_task.csv and tables/per_task_scaling.csv."""

@@ -1,7 +1,7 @@
 """Shared look for the paper's figures: sans-serif text, one strong colour, labels in the plot.
 
-One colour per method in every figure: burgundy is the gym and the only strong colour, gray the labels, a dark
-neutral RCP-nDCG. Where a figure shows the gym on both kinds of queries, synthetic queries (what it uses) are burgundy
+One colour per method in every figure: burgundy is the arena and the only strong colour, gray the labels, a dark
+neutral RCP-nDCG. Where a figure shows the arena on both kinds of queries, synthetic queries (what it uses) are burgundy
 and the original queries a lighter tint of it."""
 
 from pathlib import Path
@@ -18,14 +18,14 @@ for _font in sorted((ROOT / "analysis" / "fonts").glob("*.ttf")):
     font_manager.fontManager.addfont(str(_font))
 
 FIGURES = ROOT / "figures"
-GYM, ORANGE, INK, GRAY, LIGHT = "#7a1f3d", "#ff5a0a", "#231f20", "#8f8a8c", "#e3e0e1"
-GYM_TINT, GYM_PALE, ORANGE_PALE = "#cf9aab", "#f6ecef", "#ffe6d6"
-RCP = "#3f3a3c"  # RCP-nDCG: a dark neutral, so that the gym stays the one coloured series
-ORIG, ORIG_FILL, ORIG_TEXT = "#cf9aab", "#f1dde3", "#a6647a"  # the gym on original queries: line or edge, fill, text
+OURS, ORANGE, INK, GRAY, LIGHT = "#7a1f3d", "#ff5a0a", "#231f20", "#8f8a8c", "#e3e0e1"
+OURS_TINT, OURS_PALE, ORANGE_PALE = "#cf9aab", "#f6ecef", "#ffe6d6"
+RCP = "#3f3a3c"  # RCP-nDCG: a dark neutral, so that the arena stays the one coloured series
+ORIG, ORIG_FILL, ORIG_TEXT = "#cf9aab", "#f1dde3", "#a6647a"  # the arena on original queries: line or edge, fill, text
 GRID = dict(color="#dcd9da", lw=.6, ls=(0, (4, 3)), zorder=0)  # light dashed grid lines behind bars
-MAIN = GYM  # the gym with generated queries
+MAIN = OURS  # the arena with generated queries
 OWN = dict(color=ORANGE, marker="s", label="Original queries")
-GEN = dict(color=GYM, marker="o", label="Generated queries")
+GEN = dict(color=OURS, marker="o", label="Generated queries")
 FONTSIZE = 18
 
 plt.rcParams.update({
@@ -120,32 +120,3 @@ NAMES = {
     "SciFact": "SciFact", "NFCorpus": "NFCorpus", "FinQARetrieval": "FinQA", "AppsRetrieval": "APPS",
     "AILACasedocs": "AILA Casedocs", "CUREv1": "CURE",
 }
-
-
-# Illustrated figures (Figure 1 and the tile figures) are HTML printed to PDF and PNG with headless Chromium.
-GYM_DARK, CREAM, PANEL = "#5a162d", "#fbf8f1", "#f3e4e9"
-GRAIN = ("url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'>"
-         "<filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/>"
-         "<feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0'/></filter>"
-         "<rect width='100%' height='100%' filter='url(%23n)'/></svg>\")")
-
-
-def line_icon(name, size, color, width=2):
-    """A Lucide icon (figures/icons/line) as inline SVG."""
-    svg = (FIGURES / "icons" / "line" / f"{name}.svg").read_text().split("-->", 1)[-1]
-    svg = svg.replace("currentColor", color).replace('stroke-width="2"', f'stroke-width="{width}"')
-    return svg.replace('width="24"', f'width="{size}"').replace('height="24"', f'height="{size}"')
-
-
-def render(html, name, width, height):
-    from playwright.sync_api import sync_playwright
-    (FIGURES / f"{name}.html").write_text(html)
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=2)
-        page.set_content(html, wait_until="networkidle")
-        page.pdf(path=str(FIGURES / f"{name}.pdf"), width=f"{width}px", height=f"{height}px", print_background=True,
-                 page_ranges="1")
-        page.screenshot(path=str(FIGURES / f"{name}.png"))
-        browser.close()
-    print("wrote", FIGURES / f"{name}.pdf")

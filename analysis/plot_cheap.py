@@ -1,6 +1,6 @@
 """Appendix figure: the same ranking with 10x fewer queries.
 
-Each point is one of the 28 models: its overall gym score (mean nDCG@10 with the judge's grades, over the 28 tasks;
+Each point is one of the 28 models: its overall arena score (mean nDCG@10 with the judge's grades, over the 28 tasks;
 generated queries, JEV-27B) with all 100 queries per task against with 10 of them (drawn with seed 0). The band is a
 95% bootstrap interval of the fitted line. Inset: judge calls (graded documents) in each setting."""
 
@@ -9,7 +9,7 @@ import numpy as np
 from scipy.stats import spearmanr
 
 from common import GENERATOR, JUDGE, TASKS, judged, ndcg, records
-from plots import GYM, GRAY, INK, LIGHT, ORANGE, paper_style, save
+from plots import OURS, GRAY, INK, LIGHT, ORANGE, paper_style, save
 
 R = records()
 full, cheap, calls_full, calls_cheap = {}, {}, 0, 0
@@ -32,7 +32,7 @@ fig, ax = plt.subplots(figsize=(3.03, 2.45), layout="constrained")
 lim = (x.min() - 3, x.max() + 3)
 ax.plot(lim, lim, color=GRAY, lw=.8, ls=(0, (3, 2)), zorder=1)
 ax.set_xlim(lim), ax.set_ylim(lim)
-ax.scatter(x, y, s=26, color=GYM, edgecolor="white", lw=.4, zorder=3)
+ax.scatter(x, y, s=26, color=OURS, edgecolor="white", lw=.4, zorder=3)
 for m in ("sentence-transformers/all-MiniLM-L6-v2", "mteb/baseline-bm25s",
           "minishlab/potion-retrieval-32M"):
     i = models.index(m)
@@ -40,7 +40,7 @@ for m in ("sentence-transformers/all-MiniLM-L6-v2", "mteb/baseline-bm25s",
     ax.annotate(m.split("/")[-1].replace("baseline-bm25s", "BM25"), (x[i], y[i]), xytext=(-6, 5) if left else (6, -8),
                 textcoords="offset points", fontsize=9, color=INK, ha="right" if left else "left")
 ax.text(0.04, 0.96, f"Nearly the same\nranking: ρ = {rho:.3f}".replace("0.", "."), transform=ax.transAxes, va="top",
-        fontsize=10, fontweight="bold", color=GYM)
+        fontsize=10, fontweight="bold", color=OURS)
 ax.text(0.04, 0.80, f"with {calls_full / calls_cheap:.0f}× fewer judge calls\n({calls_full / 1e3:.0f}k → {calls_cheap / 1e3:.0f}k)",
         transform=ax.transAxes, va="top", fontsize=9, color=INK, linespacing=1.3)
 ax.set_xlabel("Arena score with 100 queries per task")

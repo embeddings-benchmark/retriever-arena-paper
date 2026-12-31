@@ -4,7 +4,7 @@
 majority verdict sides with a method's choice, by that method's margin between the two lists (its nDCG@5
 difference), with 95% intervals clustered by query and the number of contests per band. A method that tracks people
 should agree more often as its margin grows. Labels: the tasks' own relevance labels; RCP-nDCG: Schmidt et al.'s
-method (Qwen3.5-397B); Gym: JEV-27B pointwise grades.
+method (Qwen3.5-397B); Arena: JEV-27B pointwise grades.
 (b) TREC DL, every pair of our 28 models, oriented so that NIST's labels favour the first; blue: pairs NIST
 separates significantly (paired t-test, Holm).
 
@@ -18,20 +18,20 @@ import numpy as np
 import pandas as pd
 from huggingface_hub import hf_hub_download
 
-from cohere_humans import REPO, REVISION, clustered_rate
+from reranker_study import REPO, REVISION, clustered_rate
 from common import DATA
-from plots import GYM, GRAY, INK, LIGHT, RCP, paper_style, save
+from plots import OURS, GRAY, INK, LIGHT, RCP, paper_style, save
 
 paper_style()
 contests = pd.read_parquet(hf_hub_download(REPO, "human_study/contests.parquet", repo_type="dataset", revision=REVISION))
-judge = pd.DataFrame([json.loads(line) for f in sorted(glob.glob(str(DATA / "cohere" / "*.jsonl")))
+judge = pd.DataFrame([json.loads(line) for f in sorted(glob.glob(str(DATA / "reranker_study" / "*.jsonl")))
                       for line in open(f)])
 d = contests.merge(judge, on="contest_id")
 d = d[d.human_verdict.isin(["A", "B"])]
 cluster = (d.suite + "|" + d.dataset + "|" + d.query_id.astype(str)).to_numpy()
 verdict = d.human_verdict.to_numpy()
 METHODS = {  # name: (signed margin, A minus B), color
-    "Arena": ((d.pointwise_a - d.pointwise_b).to_numpy(), GYM),
+    "Arena": ((d.pointwise_a - d.pointwise_b).to_numpy(), OURS),
     "RCP-nDCG": (d.d_rcp_shown.to_numpy(), RCP),
     "Labels": (d.d_ndcg_shown.to_numpy(), GRAY),
 }
@@ -73,9 +73,9 @@ save(fig, "blind_margin")
 fig, b = plt.subplots(figsize=(3.03, 2.45), layout="constrained")
 
 pairs = json.loads((DATA / "trec_dl" / "pair_gaps.json").read_text())
-gap = lambda p: (100 * p["nist_gap"], 100 * p["gym_real_pointwise"])
+gap = lambda p: (100 * p["nist_gap"], 100 * p["arena_real_pointwise"])
 groups = [  # name, pairs, style (three groups, as in Schmidt et al.'s Figure 7b)
-    ("NIST-decisive", [p for p in pairs if p["holm"]], dict(s=13, fc=GYM, ec="white", lw=.3, zorder=4)),
+    ("NIST-decisive", [p for p in pairs if p["holm"]], dict(s=13, fc=OURS, ec="white", lw=.3, zorder=4)),
     ("only Arena decisive", [p for p in pairs if p["arena_holm"] and not p["holm"]], dict(s=11, fc="none", ec="#b9788c", lw=.8, zorder=3)),
     ("neither", [p for p in pairs if not p["arena_holm"] and not p["holm"]], dict(s=9, fc="none", ec="#c4bfbd", lw=.6, zorder=2)),
 ]
@@ -84,10 +84,10 @@ for name, pts, style in groups:
 b.plot([0, 31], [0, 31], color=GRAY, lw=.7, ls=(0, (3, 3)), zorder=1)
 b.axhline(0, color=INK, lw=.6)
 decisive = groups[0][1]
-right = sum(p["gym_real_pointwise"] > 0 for p in decisive)
+right = sum(p["arena_real_pointwise"] > 0 for p in decisive)
 assert right == len(decisive)
 b.text(31, -4.2, f"Arena picks NIST's winner\non all {right} NIST-decisive pairs", ha="right", va="center", fontsize=9,
-       fontweight="bold", color=GYM, linespacing=1.15)
+       fontweight="bold", color=OURS, linespacing=1.15)
 b.legend(loc="upper left", fontsize=9, handletextpad=.1, borderaxespad=.1, markerscale=1.3, labelspacing=.25)
 b.set_xlabel("NIST's gap (nDCG@10 × 100)")
 b.set_ylabel("Arena's gap (× 100)")

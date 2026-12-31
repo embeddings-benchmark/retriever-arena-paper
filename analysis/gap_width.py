@@ -1,4 +1,4 @@
-"""How large a score gap between two models the gym resolves on one task with 100 queries.
+"""How large a score gap between two models the arena resolves on one task with 100 queries.
 
 For every task and every pair of the 28 models: the half-width of the 95% interval of their mean nDCG@10 gap over the
 task's queries (1.96 standard errors of the paired difference, in points of nDCG times 100), and whether the interval

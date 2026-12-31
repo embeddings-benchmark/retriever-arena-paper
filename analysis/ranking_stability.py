@@ -1,4 +1,4 @@
-"""How much the gym's own ranking changes with the judge and with the kind of queries, without reference to the labels.
+"""How much the arena's own ranking changes with the judge and with the kind of queries, without reference to the labels.
 
 Spearman correlation between the default overall ranking (JEV-27B, pointwise, synthetic queries, mean over the 28
 tasks) and the overall ranking with every other judge, every other

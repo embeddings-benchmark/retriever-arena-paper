@@ -1,4 +1,4 @@
-# RCP-nDCG on the gym's pools: cost
+# GPU time of RCP-nDCG and of the arena
 
 `cost.csv`: one row per task for RCP-nDCG run with its own recipe (gpt-oss-120b) on the 28 tasks, with the tasks' own
 queries and the union of the 28 models' top 10 as candidates. Every number is counted from the run's judgement records
@@ -10,5 +10,5 @@ queries and the union of the 28 models' top 10 as candidates. Every number is co
   the step durations the runs recorded themselves.
 - Every job served the judge on two H100 GPUs, so GPU-seconds are `judge_seconds` times two.
 
-`gym_cost.csv`: JEV-27B on the same pools (all 28 tasks, no failed grades), one H100 GPU, 32 concurrent requests, 16,000 characters per document.
+`arena_cost.csv`: JEV-27B on the same pools (all 28 tasks, no failed grades), one H100 GPU, 32 concurrent requests, 16,000 characters per document.
 `seconds` is the wall clock of the grading loop, after the server is up.

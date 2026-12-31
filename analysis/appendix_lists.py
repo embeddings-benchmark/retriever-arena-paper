@@ -1,11 +1,11 @@
 """Appendix tables listing the 28 tasks and the 28 models, with their citations.
 
-    tables/tasks.tex         each task: its source, corpus size, the task's own queries, the queries the gym used
+    tables/tasks.tex         each task: its source, corpus size, the task's own queries, the queries the arena used
                              with original queries, and the mean pool size with generated queries
     tables/instructions.tex  each task's instruction
     tables/models.tex   each model: parameters, embedding size and maximum input length, from mteb
 
-Corpus and query counts are in data/task_sizes.json, counted with mteb_gym.corpus.load on the corpus each record names
+Corpus and query counts are in data/task_sizes.json, counted with retriever_arena.corpus.load on the corpus each record names
 (`python appendix_lists.py --count` recounts them). Citations were checked against each paper's own record (ACL
 Anthology, DBLP, arXiv, the publisher); the sources are listed in data/citations.md.
 BEIR, which all ten MTEB(eng, v2) tasks and NFCorpus and SciFact come from, is cited in the text."""
@@ -76,7 +76,7 @@ GROUPS = [("MTEB(eng, v2)", [t for t in TASKS if not t.startswith("Bright") and 
           ("Other domains", OTHER)]
 
 def count():
-    from mteb_gym.corpus import load
+    from retriever_arena.corpus import load
 
     sizes = {}
     for t in TASKS:
@@ -91,7 +91,7 @@ def cite(cites, key):
 
 
 def tasks_table():
-    from mteb_gym.task_instructions import TASK_INSTRUCTIONS
+    from retriever_arena.task_instructions import TASK_INSTRUCTIONS
 
     sizes = json.loads((DATA / "task_sizes.json").read_text())
     R = records()
@@ -113,7 +113,7 @@ def tasks_table():
             instructions.append(rf"{NAMES[t]} & {TASK_INSTRUCTIONS[t]} \\")
     lines += [r"\bottomrule", r"\end{tabular}",
               r"\caption{The 28 tasks. \textbf{Documents}: the corpus; \textbf{Queries}: the task's own labeled queries; "
-              r"\textbf{Used}: how many of them the gym judged when run on original queries (100, or all if fewer); "
+              r"\textbf{Used}: how many of them the arena judged when run on original queries (100, or all if fewer); "
               r"\textbf{Pool}: the mean number of documents judged per synthetic query, the union of the 28 models' "
               r"top 10.}",
               r"\label{tab:tasks}", r"\end{table*}"]

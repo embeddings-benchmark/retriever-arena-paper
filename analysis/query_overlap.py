@@ -1,7 +1,7 @@
 """How much of each query is copied from the documents it is about: generated queries against the documents the
 generator was shown, original queries against their relevant documents (positive qrels).
 
-Overlap is word n-gram containment, as in MTEB-gym PR #121: the share of the query's word n-grams (n = 1..4,
+Overlap is word n-gram containment, as in retriever-arena PR #121: the share of the query's word n-grams (n = 1..4,
 case and punctuation ignored) that occur in a document; the maximum over the query's documents. High overlap means
 a query can be matched by its words alone, which favours BM25. Also the mean number of words per query. Writes
 data/query_overlap.csv (all n, words) and tables/query_overlap.tex (words, n = 1, 2)."""
@@ -10,11 +10,10 @@ from pathlib import Path
 
 import mteb
 
-from common import save_csv
+from common import runs_folder, save_csv
 from plots import NAMES
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNS = Path("/data/home/niklas/adnan/gym-runs-hf/queries")
 TASKS = (ROOT / "data" / "tasks.txt").read_text().split()
 N = (1, 2, 3, 4)
 SAMPLE = 300  # original queries per task (seeded), enough for a stable mean
@@ -82,7 +81,7 @@ for task in [t for t in (sys.argv[1:] or TASKS) if t not in done]:
     orig = [q for q in sorted(rel) if rel[q] and q in queries]
     random.Random(0).shuffle(orig)
     o = [containment(queries[q], [text[d] for d in rel[q]]) for q in orig[:SAMPLE]]
-    (f,) = [x for x in glob.glob(str(RUNS / task / "*.json")) if "DeepSeek-V4-Flash" in x]
+    (f,) = [x for x in glob.glob(f"{runs_folder(f'queries/{task}/*.json')}/queries/{task}/*.json") if "DeepSeek-V4-Flash" in x]
     gq = json.load(open(f))["queries"]
     seeds = lambda s: s if isinstance(s, list) else ast.literal_eval(s)
     g = [containment(q["text"], [text[d] for d in seeds(q["seed_doc_ids"]) if d in text]) for q in gq]

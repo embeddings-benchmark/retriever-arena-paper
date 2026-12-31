@@ -1,35 +1,49 @@
-# Experiments behind the human-agreement results
+# Experiments
 
-These scripts produced the data files in `../data/` that the analysis scripts in `../analysis/` turn into
-tables and figures. They ran on our Slurm cluster with GPUs; paths under `/data/home/...` are that cluster's
-and need adjusting elsewhere. The judge is `autotrust/JEV-27B` served with vLLM, and the query writer is
-DeepSeek-V4-Flash, as in the rest of the paper (MTEB Gym 0.3.0).
+These scripts made the files in `../data/`, which the scripts in `../analysis/` turn into tables and figures. They need GPUs. The files they wrote are in the `paper/` folder of [mteb/retriever-arena-runs](https://huggingface.co/datasets/mteb/retriever-arena-runs).
+
+The judge is `autotrust/JEV-27B` and the query writer is DeepSeek-V4-Flash, both served with vLLM as in the ["Serving with vLLM"](https://github.com/embeddings-benchmark/retriever-arena#choosing-the-judge-and-generator) section of the arena's README. `URL` below is the server's address, such as `http://localhost:8001/v1`. `ARENA_RUNS_LOCAL` must point to a local copy of mteb/retriever-arena-runs.
 
 ## `trec_dl/`: TREC Deep Learning 2019 and 2020
 
-1. `build_subcorpus.py` (`build_subcorpus.sbatch`): the 97 judged queries and a 102K-passage sample of MS MARCO
-   that holds every NIST-judged passage and BM25's top 1,000 per query.
-2. `gym_trecdl.py`: MTEB Gym on that corpus with the paper's 28 models (`models.json`), on the real queries and on
-   100 generated ones. `gen.sbatch` writes the generated queries, `encode.sbatch` runs each model, `judge.sbatch`
-   grades (pointwise) and compares (pairwise) with JEV-27B.
-3. `nist_scores.py`: each model's nDCG@10 with NIST's labels.
-4. `final_results.py` writes `final_results.json` (copied to `../data/trec_dl/agreement.json`), and
-   `significant_pairs.py` writes `significant_pairs.json` and `pair_gaps.json` (copied to `../data/trec_dl/`).
+1. `build_subcorpus.py` takes from MS MARCO the 97 judged queries, every passage NIST judged and BM25's top 1,000 passages per query.
+2. `run.py generate URL` writes 100 synthetic queries, `run.py encode MODEL` retrieves with one model of `models.json`, and `run.py judge URL` grades and compares the results.
+3. `nist_scores.py` scores each model with NIST's labels.
+4. `final_results.py` compares the two leaderboards, and `significant_pairs.py` counts how often the arena picks NIST's winner.
 
-`freeze.txt` and `freeze-tf4.txt` are the two Python environments (the second for models that need
-transformers 4).
+`freeze.txt` and `freeze-tf4.txt` list the packages of the two environments. The second is for models that need transformers 4.
 
-## `cohere_judge/`: the blind study of Schmidt et al. (RCP-nDCG)
+## `overfitting/`: models trained on test queries
 
-Their data: `fabianschmidt-cohere/rcp-ndcg-external-validation` and the code at
-https://github.com/cohere-ai/rcp-ndcg.
+Set `OVERFITTING_DATA` to a folder for the data, results and grades.
 
-1. `rebuild_lists.py`: the two top-5 lists shown in each text contest, from their released reranker runs, checked
-   against the documents the annotators graded.
-2. `build_items.py`, `build_all_items.py`: one item per contest, documents as Gym's judges see them (ViDoRe pages
-   as images).
-3. `judge_contests.py` (`jev_contests.sbatch`) and `judge_contests_vl.py` (`jev_vl_contests.sbatch`, JEV-27B-VL on
-   page images): pointwise grades and pairwise verdicts for every contest. Output: `../data/cohere/`.
-4. `analyze.py`: the first version of the agreement table; `../analysis/cohere_humans.py` is the one the paper uses.
+1. `prep.py` collects the documents, labels, queries and published grades of the three tasks. `prep_training_queries.py` adds the benchmarks' training queries and Natural Questions.
+2. `new_queries.py generate URL` writes new synthetic queries, and `new_queries.py encode MODEL` retrieves for them.
+3. `train.py` trains a model on 100 test queries (`leaked`), on the benchmark's training queries (`honest`) or on Natural Questions (`general`), and retrieves with its checkpoints.
+4. `judge.py URL` grades the documents that no published model returned.
+5. `analyze.py` scores and ranks every checkpoint, `report.py` prints the numbers in the paper, and `shared_documents.py` splits the gains by whether training and test queries share relevant documents.
 
-`arena_full.py` is an extra analysis of all MTEB Arena votes (ties included) on `../data/arena/`.
+`arena_train.py`, `arena_retrieve_new.py`, `arena_judge.py`, `arena_judge_new.py` and `arena_analyze.py` do the same for models trained on the arena's own queries and grades.
+
+## `larmor/`: LARMOR on the arena's synthetic queries
+
+Set `LARMOR_DATA` to a folder for its files.
+
+1. `prep.py` writes the queries, the models' results and the fused top 100. `texts.py` writes the documents' text.
+2. `flan.py` runs LARMOR's judgments and setwise lists with FLAN-T5-XXL, and `jev.py URL` runs them with JEV-27B.
+3. `score.py` ranks the models with them.
+
+## `rcp/`: RCP-nDCG on the arena's pools
+
+1. `export_pools.py` writes the queries, documents and results of each task in the format of [rcp-ndcg](https://github.com/cohere-ai/rcp-ndcg).
+2. `task.yaml` and `judge_gpt_oss.yaml` are the configuration for running it, with the authors' own recipe and gpt-oss-120b.
+3. `time_judge.py` measures the time JEV-27B takes on the same pools.
+
+## `reranker_study/`: the blind study of Schmidt et al.
+
+Set `RCP_NDCG` to a clone of [rcp-ndcg](https://github.com/cohere-ai/rcp-ndcg) with its data downloaded, including `fabianschmidt-cohere/rcp-ndcg-external-validation`.
+
+1. `rebuild_lists.py` rebuilds the two top-5 lists of each text contest and checks them against the documents that the annotators graded.
+2. `build_items.py` and `build_all_items.py` write one item per contest, with the documents as the arena's judges see them. ViDoRe pages are images.
+3. `judge_contests.py` judges the text contests with JEV-27B, and `judge_contests_vl.py` the page images with JEV-27B-VL.
+4. `analyze.py` computes the agreement on the rebuilt text contests. The paper's table comes from `../analysis/reranker_study.py`.

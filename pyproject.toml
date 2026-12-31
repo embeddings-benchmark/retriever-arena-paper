@@ -1,15 +1,18 @@
 [project]
-name = "gym-paper"
+name = "retriever-arena-paper"
 version = "0"
-description = "Analyses behind the MTEB Gym paper"
-requires-python = ">=3.10"
+description = "Analyses behind the Retriever Arena paper"
+requires-python = ">=3.11"
 dependencies = [
-    "mteb-gym @ git+https://github.com/embeddings-benchmark/MTEB-gym@23da9ef",
-    "datasets",
+    "retriever-arena @ git+https://github.com/embeddings-benchmark/retriever-arena",
+    "datasets==5.0.1",
     "huggingface_hub",
+    "matplotlib",
+    "mteb==2.20.10",
     "numpy",
-    "scipy",
+    "pandas",
     "requests",
+    "scipy",
 ]
 
 [tool.uv]

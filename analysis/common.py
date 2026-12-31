@@ -8,14 +8,14 @@ import pickle
 from pathlib import Path
 
 import numpy as np
-from huggingface_hub import hf_hub_download, snapshot_download
+from huggingface_hub import snapshot_download
 from scipy.stats import spearmanr
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 TABLES = ROOT / "tables"
 TASKS = (DATA / "tasks.txt").read_text().split()
-GYM_RUNS = "mteb/gym-runs"
+ARENA_RUNS = "mteb/retriever-arena-runs"
 JUDGE = "JEV-27B"
 GENERATOR = "DeepSeek-V4-Flash"
 
@@ -25,20 +25,26 @@ def short(name):
 
 
 def runs_folder(pattern):
-    """A folder holding mteb/gym-runs files that match pattern: a local copy if GYM_RUNS_LOCAL is set, else a download."""
-    if os.environ.get("GYM_RUNS_LOCAL"):
-        return os.environ["GYM_RUNS_LOCAL"]
-    return snapshot_download(GYM_RUNS, repo_type="dataset", allow_patterns=[pattern])
+    """A folder holding mteb/retriever-arena-runs files that match pattern: a local copy if ARENA_RUNS_LOCAL is set, else a download."""
+    if os.environ.get("ARENA_RUNS_LOCAL"):
+        return os.environ["ARENA_RUNS_LOCAL"]
+    return snapshot_download(ARENA_RUNS, repo_type="dataset", allow_patterns=[pattern])
+
+
+def predictions(task):
+    """The lines of the published predictions table of a task: per query, one model's top 100 documents."""
+    name = f"tables/predictions/{task}.jsonl"
+    return open(Path(runs_folder(name)) / name)
 
 
 def records():
     """All records as {(judge, judging, queries): {task: record}}. queries is "original" or the generator's name.
 
-    Records come from gym-results, or from a local folder set in GYM_RESULTS."""
-    if os.environ.get("GYM_RESULTS"):
-        root = Path(os.environ["GYM_RESULTS"])
+    Records come from retriever-arena-results, or from a local folder set in ARENA_RESULTS."""
+    if os.environ.get("ARENA_RESULTS"):
+        root = Path(os.environ["ARENA_RESULTS"])
     else:
-        from mteb_gym.results import download_results
+        from retriever_arena.results import download_results
 
         root = download_results(download_latest=False) / "results"
     out = {}
@@ -69,13 +75,13 @@ def agreement(scores, task):
 
 
 def overall_agreement(per_task):
-    """Spearman correlation between the models' mean gym score over tasks and their mean nDCG@10 on the labels.
+    """Spearman correlation between the models' mean arena score over tasks and their mean nDCG@10 on the labels.
 
     per_task is {task: {model: score}}."""
     models = sorted(set.intersection(*(set(s) for s in per_task.values())))
-    gym = [np.mean([per_task[t][m] for t in per_task]) for m in models]
+    ours = [np.mean([per_task[t][m] for t in per_task]) for m in models]
     truth = [np.mean([labels(t)[m] for t in per_task]) for m in models]
-    return float(spearmanr(gym, truth)[0])
+    return float(spearmanr(ours, truth)[0])
 
 
 def mean_ci(values, seed=0):
@@ -93,14 +99,14 @@ def ndcg(doc_ids, grades, pool, k):
     return dcg / idcg if idcg > 0 else 0.0
 
 
-CACHE = Path(os.environ.get("GYM_PAPER_CACHE", Path.home() / ".cache" / "gym-paper"))
+CACHE = Path(os.environ.get("ARENA_PAPER_CACHE", Path.home() / ".cache" / "retriever-arena-paper"))
 
 
 def judged(record):
     """What the judge saw for one JEV-27B pointwise record: (models, queries, top, grades, qrels).
 
     top[model][query] is the model's top 10 documents, grades[query][doc] is the judge's grade, qrels the task's own
-    relevance labels. Cached on disk (GYM_PAPER_CACHE) after the first load."""
+    relevance labels. Cached on disk (ARENA_PAPER_CACHE) after the first load."""
     path = CACHE / f"{record['task_name']}__{record['config']['query_set']}.pkl"
     if path.exists():
         return pickle.loads(path.read_bytes())
@@ -111,11 +117,11 @@ def judged(record):
 
 
 def _judged(record):
-    from mteb_gym import corpus
+    from retriever_arena import corpus
 
     c, task = record["config"], record["task_name"]
     pattern = f"grades/{task}/autotrust_JEV-27B-*.jsonl"
-    folder = snapshot_download(GYM_RUNS, repo_type="dataset", allow_patterns=[pattern])
+    folder = runs_folder(pattern)
     grades = {}
     for path in glob.glob(f"{folder}/{pattern}"):
         for line in open(path):
@@ -129,7 +135,7 @@ def _judged(record):
     skip_self = corp.ignore_identical_ids
     models = sorted(c["models"])
     top = {m: {} for m in models}
-    for line in open(hf_hub_download(GYM_RUNS, f"tables/predictions/{task}.jsonl", repo_type="dataset")):
+    for line in predictions(task):
         p = json.loads(line)
         if p["query_set"] == query_set and p["model"] in top and p["revision"] == c["model_revisions"][p["model"]]:
             top[p["model"]][p["qid"]] = [d for d in p["doc_ids"] if not (skip_self and d == p["qid"])][:10]
@@ -144,7 +150,7 @@ def _judged(record):
     return models, queries, top, grades, {q: dict(corp.qrels.get(q, {})) for q in queries}
 
 
-def arena_battles():
+def mteb_arena_battles():
     """MTEB Arena's retrieval battles (mteb/arena-results): the query, the top document each side showed, and the vote."""
     votes = {"leftvote": "A", "rightvote": "B", "tievote": "tie", "bothbadvote": "both_bad"}
     folder = snapshot_download("mteb/arena-results", repo_type="dataset", allow_patterns=["data/retrieval_battle-*.jsonl"])

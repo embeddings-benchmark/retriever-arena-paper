@@ -1,0 +1,6 @@
+# RCP-nDCG on one task's pool: the authors' prompts, schedule and calibration, unchanged. Replace ArguAna by the task.
+label: ArguAna
+dataset: jsonl:pools/ArguAna.jsonl
+candidates: {from: dataset}
+judge: judge_gpt_oss.yaml
+steps: [tournament, rubric, calibrate, evaluate]

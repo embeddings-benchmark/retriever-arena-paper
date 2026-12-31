@@ -13,14 +13,14 @@ import numpy as np
 from matplotlib.colors import LinearSegmentedColormap
 
 from common import GENERATOR, JUDGE, TASKS, ratings, records, runs_folder
-from plots import GYM, GRAY, INK, paper_style, save
+from plots import OURS, GRAY, INK, paper_style, save
 
 R = records()
 recs = R[(JUDGE, "pairwise", GENERATOR)]
 query_sets = {(t, r["config"]["query_set"]) for t, r in recs.items()}
-gym = {m: np.mean([ratings(R[(JUDGE, "pointwise", GENERATOR)][t])[m] for t in TASKS])
+ours = {m: np.mean([ratings(R[(JUDGE, "pointwise", GENERATOR)][t])[m] for t in TASKS])
        for m in ratings(recs[TASKS[0]])}
-models = sorted(gym, key=lambda m: -gym[m])
+models = sorted(ours, key=lambda m: -ours[m])
 ix = {m: i for i, m in enumerate(models)}
 
 folder = runs_folder("verdicts/*/*.jsonl")
@@ -39,7 +39,7 @@ win = np.where(count > 0, total / np.maximum(count, 1), np.nan)
 np.fill_diagonal(win, np.nan)
 print("verdicts used:", int(count.sum() / 2))
 
-cmap = LinearSegmentedColormap.from_list("gb", [GRAY, "#ffffff", GYM])
+cmap = LinearSegmentedColormap.from_list("gb", [GRAY, "#ffffff", OURS])
 names = [m.split("/")[-1].replace("baseline-bm25s", "BM25") for m in models]
 paper_style()
 fig, ax = plt.subplots(figsize=(6.3, 5.7), layout="constrained")

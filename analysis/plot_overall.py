@@ -1,6 +1,6 @@
-"""Figure 1: the gym's overall ranking of the 28 models against the ranking from MTEB's labels on the same 28 tasks.
+"""Figure 1: the arena's overall ranking of the 28 models against the ranking from MTEB's labels on the same 28 tasks.
 
-A model's overall score is its mean over the tasks: the gym's score with generated queries (JEV-27B grading each
+A model's overall score is its mean over the tasks: the arena's score with generated queries (JEV-27B grading each
 document), and nDCG@10 on the task's own labels. Each point is one model; rho is the Spearman correlation."""
 
 
@@ -14,20 +14,20 @@ from plots import GRAY, INK, MAIN, icon, paper_style, save
 R = records()
 per_task = {t: ratings(R[(JUDGE, "pointwise", GENERATOR)][t]) for t in TASKS}
 models = sorted(per_task[TASKS[0]])
-gym = {m: np.mean([per_task[t][m] for t in TASKS]) for m in models}
+ours = {m: np.mean([per_task[t][m] for t in TASKS]) for m in models}
 truth = {m: np.mean([labels(t)[m] for t in TASKS]) for m in models}
-by_gym = dict(zip(models, rankdata([-gym[m] for m in models])))
+by_ours = dict(zip(models, rankdata([-ours[m] for m in models])))
 by_label = dict(zip(models, rankdata([-truth[m] for m in models])))
 rho = overall_agreement(per_task)
 
 
 def draw(ax, color):
     ax.plot([0, 29], [0, 29], color=GRAY, lw=.7, ls=(0, (3, 2)), zorder=1)
-    ax.scatter([by_label[m] for m in models], [by_gym[m] for m in models], s=20, color=color, edgecolor="white",
+    ax.scatter([by_label[m] for m in models], [by_ours[m] for m in models], s=20, color=color, edgecolor="white",
                lw=.4, zorder=3)
     top = ["Qwen/Qwen3-Embedding-8B", "Qwen/Qwen3-Embedding-4B", "Linq-AI-Research/Linq-Embed-Mistral"]
     for i, m in enumerate(top):  # the top three are the same by both: numbered here, named below right
-        ax.annotate(f"{i + 1}", (by_label[m], by_gym[m]), xytext=(-5, 2), textcoords="offset points", fontsize=9,
+        ax.annotate(f"{i + 1}", (by_label[m], by_ours[m]), xytext=(-5, 2), textcoords="offset points", fontsize=9,
                     color=INK, ha="right", va="bottom")
     ax.text(.505, .345, "Top 3 by both", transform=ax.transAxes, ha="left", va="center", fontsize=9, color=INK)
     for i, (m, dog) in enumerate(zip(top, ("golden", "cream", "black"))):  # the same dogs as in Figure 1
