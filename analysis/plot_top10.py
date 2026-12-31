@@ -8,7 +8,7 @@ import numpy as np
 from scipy.stats import rankdata
 
 from common import GENERATOR, JUDGE, TASKS, labels, ratings, records
-from plots import ORANGE, GRAY, INK, OURS, icon, paper_style, save
+from plots import GRAY, INK, OURS, icon, paper_style, save
 
 R = records()
 per_task = {t: ratings(R[(JUDGE, "pointwise", GENERATOR)][t]) for t in TASKS}

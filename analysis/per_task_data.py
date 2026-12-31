@@ -6,9 +6,8 @@ labelled documents separate the models (original queries). Also the per-task agr
 writer. Writes tables/per_task.csv and tables/per_task_scaling.csv."""
 
 import numpy as np
-from scipy.stats import spearmanr
 
-from common import GENERATOR, JUDGE, TASKS, agreement, judged, labels, ndcg, ratings, records, save_csv
+from common import GENERATOR, JUDGE, TASKS, agreement, judged, ndcg, ratings, records, save_csv
 
 R = records()
 rows = []

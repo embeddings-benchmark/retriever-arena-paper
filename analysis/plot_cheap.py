@@ -9,7 +9,7 @@ import numpy as np
 from scipy.stats import spearmanr
 
 from common import GENERATOR, JUDGE, TASKS, judged, ndcg, records
-from plots import OURS, GRAY, INK, LIGHT, ORANGE, paper_style, save
+from plots import OURS, GRAY, INK, paper_style, save
 
 R = records()
 full, cheap, calls_full, calls_cheap = {}, {}, 0, 0

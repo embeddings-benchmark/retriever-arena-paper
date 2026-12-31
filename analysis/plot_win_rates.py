@@ -6,7 +6,6 @@ both orders). Models are ordered by the arena's overall rank."""
 
 import glob
 import json
-from collections import defaultdict
 
 import matplotlib.pyplot as plt
 import numpy as np

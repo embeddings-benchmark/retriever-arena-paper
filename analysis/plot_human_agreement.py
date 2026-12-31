@@ -20,7 +20,7 @@ from huggingface_hub import hf_hub_download
 
 from reranker_study import REPO, REVISION, clustered_rate
 from common import DATA
-from plots import OURS, GRAY, INK, LIGHT, RCP, paper_style, save
+from plots import OURS, GRAY, INK, RCP, paper_style, save
 
 paper_style()
 contests = pd.read_parquet(hf_hub_download(REPO, "human_study/contests.parquet", repo_type="dataset", revision=REVISION))
