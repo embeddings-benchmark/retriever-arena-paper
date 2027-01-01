@@ -1,6 +1,6 @@
 """Selection with synthetic queries, judged by annotators on original queries (exploratory, entry of 2026-12-30: method x judge)."""
 
-import os, sys, json, collections, numpy as np
+import os, sys, json, numpy as np
 from scipy.stats import spearmanr
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
@@ -8,13 +8,11 @@ sys.path.insert(0, __file__.rsplit("/", 1)[0] + "/../analysis")
 import analyze as A, common as C
 
 T = A.TASKS
-ROOT = os.environ["ARENA_RUNS_LOCAL"] + "/tables/"
 items, mg, rating, _ = A.load(sys.argv[1])
 qs = A.question_scores(items, mg, rating, dict(drop=set(), binary=False, exp=False, models=None))
 M = sorted(qs[0]["lists"])
 rec = C.records()
 keys = [k for k in rec if k[0] == "JEV-27B" and k[2] == "DeepSeek-V4-Flash"]
-print(keys)
 R = rec[next(k for k in keys if k[1] == "pointwise")]
 
 
@@ -26,12 +24,6 @@ def match(d, m):
     return d[c[0]]
 
 
-src = collections.defaultdict(dict)
-qrows = [json.loads(l) for l in open(ROOT + "queries/queries.jsonl")]
-print("query fields", list(qrows[0]))
-sf = next(k for k in qrows[0] if "doc" in k and "chars" not in k)
-for r in qrows:
-    src[(r["task"], r["query_set"])][r["qid"]] = r[sf]
 W = os.environ["LARMOR_DATA"] + "/"
 
 

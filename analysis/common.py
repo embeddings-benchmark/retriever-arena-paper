@@ -153,7 +153,8 @@ def _judged(record):
 def mteb_arena_battles():
     """MTEB Arena's retrieval battles (mteb/arena-results): the query, the top document each side showed, and the vote."""
     votes = {"leftvote": "A", "rightvote": "B", "tievote": "tie", "bothbadvote": "both_bad"}
-    folder = snapshot_download("mteb/arena-results", repo_type="dataset", allow_patterns=["data/retrieval_battle-*.jsonl"])
+    folder = snapshot_download("mteb/arena-results", repo_type="dataset", revision="87c12393d1984c48b5198cfab756e1db762414c1",
+                               allow_patterns=["data/retrieval_battle-*.jsonl"])
     for path in glob.glob(f"{folder}/data/retrieval_battle-*.jsonl"):
         for line in open(path, errors="replace"):
             if not line.strip():

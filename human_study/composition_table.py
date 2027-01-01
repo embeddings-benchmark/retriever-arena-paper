@@ -42,7 +42,7 @@ def column(its):
     pairs = np.array([(x, y) for u in flat for x, y in itertools.combinations(u, 2)], float)
     rng = np.random.default_rng(20261207)
     n = len(pq)
-    bs = [alpha([pq[j] for j in rng.integers(0, n, n)]) for _ in range(2000)]
+    bs = [alpha([pq[j] for j in rng.integers(0, n, n)]) for _ in range(10_000)]
     return dict(
         orig=sum(i["arm"] == "original" for i in its),
         syn=sum(i["arm"] == "generated" for i in its),
@@ -63,7 +63,7 @@ rows = [
     ("Queries, synthetic", [str(c["syn"]) for c in cols], False),
     ("Results graded", [f"{c['results']:,}" for c in cols], True),
     ("Ratings", [f"{c['ratings']:,}" for c in cols], True),
-    (r"\midrule" "\n" "Two ratings within one level", [f"{c['within']:.0f}\\%" for c in cols], True),
+    (r"\midrule" "\n" "Two ratings equal or 1 apart", [f"{c['within']:.0f}\\%" for c in cols], True),
     (r"Krippendorff's $\alpha$", [f2(c["alpha"]) for c in cols], True),
 ]
 body = "\n".join(f"{name} & " + " & ".join(I(v) if red else v for v in vals) + r" \\" for name, vals, red in rows)

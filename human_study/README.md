@@ -19,6 +19,7 @@ Six annotators graded the top five results of eight models for 360 queries, on s
 cd human_study
 python analyze.py --ratings ratings            # the analyses in the plan
 python composition_table.py ratings out.tex ABCDEF final    # agreement between annotators
+python robustness.py ratings                   # the tests without one or two of the annotators
 ```
 
 These also need `ARENA_RUNS_LOCAL`, a local copy of [mteb/retriever-arena-runs](https://huggingface.co/datasets/mteb/retriever-arena-runs):
@@ -32,8 +33,15 @@ python selection_sensitivity.py ratings        # the same, leaving out tasks and
 
 The last three also need `LARMOR_DATA`. Copy `paper/larmor/` of the dataset to a folder, then run `experiments/larmor/prep.py` with the same folder to add the inputs.
 
-`paper_outputs.py` writes the study's numbers, tables and figures into the paper's LaTeX folder. `build_study.py`, `export_app_data.py` and `method_grades.py` made the study files.
+These write the study's numbers, tables and figures into a folder `PAPER`, which they create from `templates/` if it is empty:
+
+```bash
+python paper_outputs.py ratings PAPER ABCDEF final     # the study's numbers, Table 7 and Figures 2, 3 and 10
+python selection_sensitivity.py ratings PAPER          # Tables 1 and 8, needs LARMOR_DATA as above
+```
+
+`build_study.py`, `export_app_data.py` and `method_grades.py` made the study files.
 
 ## Changes for the release
 
-The annotators' sign-in codes are replaced by A to F in `keys.json`, `app/data/queue.json` and `ratings/`. A rating file is named by the SHA-256 of its letter. For this reason `queue.json` no longer matches its hash in `COMMITMENT.md`. The other files with a hash are unchanged. In them, the arena has its old name, MTEB Gym, synthetic queries are called "generated", and some paths are those of our machine.
+The annotators' sign-in codes are replaced by A to F in `keys.json`, `app/data/queue.json` and `ratings/`. A rating file is named by the SHA-256 of its letter. For this reason `queue.json` no longer matches its hash in `COMMITMENT.md`. The app puts a code in lower case before it looks it up, so it does not accept the letters A to F. To run it, write a new `queue.json` with `export_app_data.py`. The other files with a hash are unchanged. In them, the arena has its old name, MTEB Gym, synthetic queries are called "generated", and some paths are those of our machine.

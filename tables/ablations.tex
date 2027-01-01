@@ -1,29 +1,29 @@
 \begin{table}[t]
 \centering\small
 \setlength{\tabcolsep}{5pt}
-\begin{tabular}{lrr}
+\begin{tabular}{lrrr}
 \toprule
-\textbf{Model} & \textbf{Overall} & \textbf{Per task} \\
+\textbf{Model} & \textbf{Overall} & \textbf{Per task} & \textbf{With our setup} \\
 \midrule
-\multicolumn{3}{l}{\textit{Judges, decision models}} \\
-\textbf{JEV-27B (default)} & \textbf{.953} & \textbf{.665} \\
-AutoTrust-JEV-27B-v1.1 & .949 & .680 \\
-JEV-35B & .932 & .666 \\
-GEV-26B-Decide & .934 & .662 \\
-JEV-9B & .939 & .662 \\
-decider-4b & .957 & .687 \\
+\multicolumn{4}{l}{\textit{Judges, decision models}} \\
+\textbf{JEV-27B (default)} & \textbf{.953} & \textbf{.665} & \textbf{--} \\
+AutoTrust-JEV-27B-v1.1 & .949 & .680 & .993 \\
+JEV-35B & .932 & .666 & .996 \\
+GEV-26B-Decide & .934 & .662 & .994 \\
+JEV-9B & .939 & .662 & .996 \\
+decider-4b & .957 & .687 & .994 \\
 \midrule
-\multicolumn{3}{l}{\textit{Judges, general LLMs}} \\
-Qwen3.8-27B & .959 & .668 \\
-DeepSeek-V4-Flash & .952 & .641 \\
+\multicolumn{4}{l}{\textit{Judges, general LLMs}} \\
+Qwen3.8-27B & .959 & .668 & .995 \\
+DeepSeek-V4-Flash & .952 & .641 & .996 \\
 \midrule
-\multicolumn{3}{l}{\textit{Query writers}} \\
-\textbf{DeepSeek-V4-Flash (default)} & \textbf{.953} & \textbf{.665} \\
-MiniMax-M2.7 & .944 & .672 \\
-Qwen3.8-27B & .947 & .662 \\
-Qwen3.5-4B & .935 & .653 \\
+\multicolumn{4}{l}{\textit{Query writers}} \\
+\textbf{DeepSeek-V4-Flash (default)} & \textbf{.953} & \textbf{.665} & \textbf{--} \\
+MiniMax-M2.7 & .944 & .672 & .997 \\
+Qwen3.8-27B & .947 & .662 & .996 \\
+Qwen3.5-4B & .935 & .653 & .991 \\
 \bottomrule
 \end{tabular}
-\caption{Swapping in other judges and query writers, one at a time, on generated queries: Spearman correlation with MTEB's ranking, of the overall ranking and per task (mean over 28 tasks). Decision models are trained to judge and output a grade directly; general LLMs reason before grading. Decision models: JEV-27B \citep{autotrust_jev27b_2026}, AutoTrust-JEV-27B-v1.1 \citep{autotrust_jev27b_v11_2026}, JEV-35B \citep{autotrust_jev35b_2026}, GEV-26B-Decide \citep{autotrust_gev26b_2026}, JEV-9B \citep{autotrust_jev9b_2026} and decider-4b \citep{mapika_decider4b_2026}.}
+\caption{Swapping in other judges and query writers, one at a time, on generated queries: Spearman correlation with MTEB's ranking, of the overall ranking and per task (mean over 28 tasks). With our setup: correlation of the overall ranking with that of the default. Decision models are trained to judge and output a grade directly; general LLMs reason before grading. Decision models: JEV-27B \citep{autotrust_jev27b_2026}, AutoTrust-JEV-27B-v1.1 \citep{autotrust_jev27b_v11_2026}, JEV-35B \citep{autotrust_jev35b_2026}, GEV-26B-Decide \citep{autotrust_gev26b_2026}, JEV-9B \citep{autotrust_jev9b_2026} and decider-4b \citep{mapika_decider4b_2026}.}
 \label{tab:ablations}
 \end{table}

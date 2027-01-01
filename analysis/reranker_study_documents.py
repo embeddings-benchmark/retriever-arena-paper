@@ -8,9 +8,9 @@ useful document above a random other one (ties count half; chance .5), with a 95
 resamples of queries. Methods: the tasks' relevance labels (qrel), RCP-nDCG's gain (pass_prob, from the release), and
 the arena judge's expected grade (JEV-27B, 0-5; JEV-27B-VL on ViDoRe pages; data/reranker_study/).
 
-Writes tables/reranker_study_documents.csv and figures/document_grades.pdf: (a) share of documents rated useful by the arena's
-grade, with the labels' two values for comparison; (b) the AUCs. Schmidt et al. report .910 for RCP and .651 for
-the labels; we get .910 and .656."""
+Writes tables/reranker_study_documents.csv and figures/document_grades.pdf, the share of documents rated useful by
+the arena's grade, with the labels' two values for comparison. Schmidt et al. report an AUC of .910 for RCP-nDCG and
+.651 for the labels, and we get the same."""
 
 import glob
 import json

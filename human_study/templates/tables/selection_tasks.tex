@@ -1,0 +1,23 @@
+% From selection_sensitivity.py (29 December); do not overwrite with paper_outputs.py.
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llr@{\hspace{14pt}}lr@{\hspace{14pt}}lr@{\hspace{14pt}}lr}
+\toprule
+& \multicolumn{2}{l}{\textbf{Arena}} & \multicolumn{2}{l}{\textbf{LARMOR}} & \multicolumn{2}{l}{\textbf{The task's own labels}} & \multicolumn{2}{l}{\textbf{Top model on MTEB}} \\
+\textbf{Task} & Choice & Loss & Choice & Loss & Choice & Loss & Choice & Loss \\
+\midrule
+FiQA-2018 & Qwen3 & 0.0 & Qwen3 & 0.0 & Qwen3 & 0.0 & Qwen3 & 0.0 \\
+Earth Science & Linq & 2.6 & Qwen3 & 2.3 & gemma & 8.3 & Qwen3 & 2.3 \\
+Biology & Qwen3 & 5.6 & Qwen3 & 5.6 & Linq & 0.0 & Qwen3 & 5.6 \\
+HotpotQA & Linq & 0.0 & gemma & 11.6 & Linq & 0.0 & Qwen3 & 6.0 \\
+FEVER & Linq & 0.0 & harrier & 2.7 & bge-large & 8.3 & Qwen3 & 4.6 \\
+Climate-FEVER & Linq & 0.0 & harrier & 7.0 & Yuan & 14.6 & Qwen3 & 10.6 \\
+\midrule
+Mean, eight models & & 1.4 & & 4.8 & & 5.2 & & 4.8 \\
+Mean, six models & & 1.0 & & 3.5 & & 4.2 & & 4.5 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{The arena's choice has the lowest mean loss, also among six models.} The model that each method selects on each task, and its loss in points of nDCG@5 as in Table~\ref{tab:study_selection}. Qwen3: Qwen3-Embedding-8B. Linq: Linq-Embed-Mistral. gemma: embeddinggemma-300m. bge-large: bge-large-en-v1.5. harrier: harrier-oss-v1-0.6b. Yuan: Yuan-embedding-2.0-en. In the last row, each method chooses again without harrier and Yuan.}
+\label{tab:selection_tasks}
+\end{table*}

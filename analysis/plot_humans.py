@@ -19,34 +19,41 @@ IN_BOTH = {"intfloat/e5-mistral-7b-instruct": "e5-mistral-7b", "Alibaba-NLP/gte-
 MODEL_NAMES = {"BM25": "mteb/baseline-bm25s"}  # the name in MTEB Arena -> the name in mteb, where they differ
 
 
-def human_strengths():
-    battles = list({b["id"]: b for b in mteb_arena_battles()}.values())
+def strengths(battles):
+    """Bradley-Terry strengths of the models, by minorization-maximization."""
     models = sorted({b["ma"] for b in battles} | {b["mb"] for b in battles})
     ix = {m: i for i, m in enumerate(models)}
     wins = np.zeros((len(models), len(models)))
     for b in battles:
-        a, c = ix[b["ma"]], ix[b["mb"]]
-        if b["vote"] == "A":
-            wins[a, c] += 1
-        elif b["vote"] == "B":
-            wins[c, a] += 1
-        else:
-            wins[a, c] += 0.5
-            wins[c, a] += 0.5
+        first, second = ix[b["ma"]], ix[b["mb"]]
+        share = {"A": 1, "B": 0}.get(b["vote"], 0.5)
+        wins[first, second] += share
+        wins[second, first] += 1 - share
     games, p = wins + wins.T, np.ones(len(models))
-    for _ in range(2000):  # Bradley-Terry by minorization-maximization
+    for _ in range(2000):
+        old = p
         p = wins.sum(1) / (games / (p[:, None] + p[None, :])).sum(1)
         p /= p.sum()
+        if np.abs(p - old).max() < 1e-9:
+            break
     return {m: np.log(p[ix[m]]) for m in models}
 
 
-human = human_strengths()
+battles = list({b["id"]: b for b in mteb_arena_battles()}.values())
+human = strengths(battles)
 R = records()
 arena_models = list(IN_BOTH)
 names = [MODEL_NAMES.get(m, m) for m in arena_models]
 ours = [np.mean([ratings(R[(JUDGE, "pointwise", GENERATOR)][t])[m] for t in TASKS]) for m in names]
 lab = [np.mean([labels(t)[m] for t in TASKS]) for m in names]
 by_human = rankdata([-human[m] for m in arena_models])
+
+rng, closer = np.random.default_rng(0), []
+for _ in range(2000):  # is the arena still closer to the users when the votes are resampled?
+    draw = strengths([battles[i] for i in rng.integers(0, len(battles), len(battles))])
+    users = [draw[m] for m in arena_models]
+    closer.append(spearmanr(ours, users)[0] > spearmanr(lab, users)[0])
+print(f"{len(battles)} votes; the arena is closer to the users' ranking than the labels in {np.mean(closer):.1%} of 2,000 resamples")
 
 # a slope chart as in Schmidt et al.'s Figure 5: the people's ranking in the middle, the arena's on the left and the
 # labels' on the right, with each model named at both outer ends; a line joins a model's places

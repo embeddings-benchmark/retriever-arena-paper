@@ -30,10 +30,10 @@ d = contests.merge(judge, on="contest_id")
 d = d[d.human_verdict.isin(["A", "B"])]
 cluster = (d.suite + "|" + d.dataset + "|" + d.query_id.astype(str)).to_numpy()
 verdict = d.human_verdict.to_numpy()
-METHODS = {  # name: (signed margin, A minus B), color
+METHODS = {  # name: signed margin, A minus B (0 where the method calls a tie), color
     "Arena": ((d.pointwise_a - d.pointwise_b).to_numpy(), OURS),
-    "RCP-nDCG": (d.d_rcp_shown.to_numpy(), RCP),
-    "Labels": (d.d_ndcg_shown.to_numpy(), GRAY),
+    "RCP-nDCG": (d.d_rcp_shown.where(d.rcp_winner_shown != "tie", 0).to_numpy(), RCP),
+    "Labels": (d.d_ndcg_shown.where(d.ndcg_winner_shown != "tie", 0).to_numpy(), GRAY),
 }
 BANDS = [0, .02, .05, .10, .20, np.inf]
 LABELS = ["<.02", ".02–.05", ".05–.1", ".1–.2", "≥.2"]

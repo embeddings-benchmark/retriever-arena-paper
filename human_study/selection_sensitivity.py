@@ -1,19 +1,22 @@
-"""Selection with synthetic queries, judged by annotators on original queries (exploratory, entry of 2026-12-29: dependence on tasks and models)."""
+"""Selection with synthetic queries, judged by annotators on original queries (exploratory, entry of 2026-12-29: dependence on tasks and models).
 
-import os, sys, json, collections, numpy as np
+    selection_sensitivity.py RATINGS [PAPER_DIR]
+
+With PAPER_DIR, it also writes the numbers into the paper's tables/study_selection.tex and tables/selection_tasks.tex."""
+
+import os, sys, json, numpy as np
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 sys.path.insert(0, __file__.rsplit("/", 1)[0] + "/../analysis")
 import analyze as A, common as C
+from templates import start_from_templates
 
 T = A.TASKS
-ROOT = os.environ["ARENA_RUNS_LOCAL"] + "/tables/"
 items, mg, rating, _ = A.load(sys.argv[1])
 qs = A.question_scores(items, mg, rating, dict(drop=set(), binary=False, exp=False, models=None))
 M = sorted(qs[0]["lists"])
 rec = C.records()
 keys = [k for k in rec if k[0] == "JEV-27B" and k[2] == "DeepSeek-V4-Flash"]
-print(keys)
 R = rec[next(k for k in keys if k[1] == "pointwise")]
 
 
@@ -25,12 +28,6 @@ def match(d, m):
     return d[c[0]]
 
 
-src = collections.defaultdict(dict)
-qrows = [json.loads(l) for l in open(ROOT + "queries/queries.jsonl")]
-print("query fields", list(qrows[0]))
-sf = next(k for k in qrows[0] if "doc" in k and "chars" not in k)
-for r in qrows:
-    src[(r["task"], r["query_set"])][r["qid"]] = r[sf]
 W = os.environ["LARMOR_DATA"] + "/"
 
 
@@ -137,8 +134,9 @@ def run(name, I, TT, tasks=False, n=10000):
 ALL = list(range(8))
 SIX = [i for i in ALL if "harrier" not in M[i].lower() and "yuan" not in M[i].lower()]
 assert len(SIX) == 6
+found = {}
 for nm, I in (("eight models", ALL), ("six models", SIX)):
-    p, o = run(nm, I, T)
+    p, o = found[nm] = run(nm, I, T)
     for a, t in enumerate(T):
         print(
             t,
@@ -151,3 +149,29 @@ for t in T:
     run("without " + t, ALL, [x for x in T if x != t])
 run("tasks and queries resampled", ALL, T, True)
 run("six models, tasks and queries resampled", SIX, T, True)
+
+
+def fill(path, rows):
+    """Replace the cells of a table's rows, which are found by their first cell."""
+    lines = open(path).read().split("\n")
+    for name, cells in rows.items():
+        (i,) = [i for i, l in enumerate(lines) if l.removeprefix("\\ours ").startswith(name + " &")]
+        lines[i] = lines[i][: lines[i].index("&")] + " ".join("& " + c if c else "&" for c in cells) + " \\\\"
+    open(path, "w").write("\n".join(lines))
+
+
+if len(sys.argv) > 2:
+    start_from_templates(sys.argv[2])
+    NAMES = ["FiQA-2018", "Earth Science", "Biology", "HotpotQA", "FEVER", "Climate-FEVER"]  # in the order of T
+    SHORT = {"Qwen3-Embedding-8B": "Qwen3", "Linq-Embed-Mistral": "Linq", "embeddinggemma-300m": "gemma",
+             "bge-large-en-v1.5": "bge-large", "harrier-oss-v1-0.6b": "harrier", "Yuan-embedding-2.0-en": "Yuan"}
+    SHOWN = {"arena": "Arena", "LARMOR": "LARMOR", "labels": "The task's own labels", "overall": "Top model on MTEB"}
+    (pick8, loss8), (_, loss6) = found["eight models"], found["six models"]
+    at = {k: loss8[:, K.index(k)] for k in SHOWN}
+    fill(sys.argv[2] + "/tables/study_selection.tex", {
+        name: [f"{(at[k] < 1e-9).sum()} of 6", f"{at[k].mean():.1f}", f"{at[k].max():.1f}"] for k, name in SHOWN.items()})
+    rows = {name: [c for k in SHOWN for c in (SHORT[NM(pick8[t, k])], f"{at[k][a]:.1f}")]
+            for a, (t, name) in enumerate(zip(T, NAMES))}
+    for name, loss in (("Mean, eight models", loss8), ("Mean, six models", loss6)):
+        rows[name] = [c for k in SHOWN for c in (None, f"{loss[:, K.index(k)].mean():.1f}")]
+    fill(sys.argv[2] + "/tables/selection_tasks.tex", rows)

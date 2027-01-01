@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{\textbf{Arena and labels differ}} & \multicolumn{2}{c}{\textbf{Original queries}} & \multicolumn{2}{c}{\textbf{Synthetic queries}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\textbf{Task} & Side with arena & Contests & Arena agrees & Labels agree & Arena agrees & Score gaps ($r$) \\
+\midrule
+FiQA-2018 & 88\% & 89 & 95\% & 78\% & 97\% & .93 \\
+BRIGHT Earth Science & 91\% & 104 & 91\% & 71\% & 88\% & .85 \\
+BRIGHT Biology & 73\% & 59 & 89\% & 79\% & 84\% & .92 \\
+FEVER & 100\% & 58 & 96\% & 72\% & 95\% & .95 \\
+Climate-FEVER & 92\% & 126 & 96\% & 59\% & 98\% & .92 \\
+HotpotQA & 50\% & 62 & 89\% & 88\% & 89\% & .15 \\
+\midrule
+All six & 85\% & 498 & 93\% & 75\% & 92\% & .80 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Our human study by task.} Side with arena: how often the annotators choose the arena's model when the arena and the labels choose different ones. Agrees: share of the contests in which the method chooses the annotators' model. Score gaps: correlation between the score gaps of model pairs on synthetic and on original queries, under the annotators' grades.}
+\label{tab:study_tasks}
+\end{table*}

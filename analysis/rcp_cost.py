@@ -17,8 +17,21 @@ hours = {
     "RCP-nDCG": (rcp.judge_seconds * rcp.replicas * rcp.gpus_per_replica / 3600).loc[tasks],
     "Arena": (arena.seconds / 3600).loc[tasks],
 }
-for name, h in hours.items():
-    q1, q3 = np.percentile(h, [25, 75])
-    print(f"{name:9s} median {60 * h.median():.0f} GPU-minutes per task (quartiles {60 * q1:.0f}, {60 * q3:.0f}), "
-          f"{h.sum():.1f} GPU-hours for {len(h)} tasks")
-print(f"ratio of the medians {hours['RCP-nDCG'].median() / hours['Arena'].median():.0f}")
+
+
+def median_hours():
+    """GPU-hours on a median task, by method."""
+    return {name: h.median() for name, h in hours.items()}
+
+
+if __name__ == "__main__":
+    for name, h in hours.items():
+        q1, q3 = np.percentile(h, [25, 75])
+        print(f"{name:9s} median {60 * h.median():.0f} GPU-minutes per task (quartiles {60 * q1:.0f}, {60 * q3:.0f}), "
+              f"{h.sum():.1f} GPU-hours for {len(h)} tasks")
+    print(f"ratio of the medians {hours['RCP-nDCG'].median() / hours['Arena'].median():.0f}")
+    print(f"judge calls, median task: RCP-nDCG {rcp.calls.median():,.0f}, arena {arena.calls.median():,.0f}")
+    print(f"tokens, median task: RCP-nDCG reads {rcp.input_tokens.median() / 1e6:.0f}M and writes "
+          f"{rcp.output_tokens.median() / 1e6:.0f}M, {(rcp.output_tokens / rcp.calls).median():,.0f} per call; "
+          f"the arena reads {arena.prompt_tokens.median() / 1e6:.0f}M")
+    print(f"arena, seconds for 1,000 documents, median task {(1000 * arena.seconds / arena.calls).median():.0f}")

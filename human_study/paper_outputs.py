@@ -1,5 +1,6 @@
-"""Everything the paper takes from the study, from one set of annotators: study_numbers.tex, tables/study_tasks.tex and
-the two appendix figures (study_models, study_documents). The confirmatory numbers come from analyze.py's functions,
+"""Everything the paper takes from the study, from one set of annotators: study_numbers.tex, tables/study_tasks.tex
+and the three figures (study_sides, study_synthetic, study_models). selection_sensitivity.py writes the tables on
+selecting a model, and composition_table.py the one on agreement between annotators. The confirmatory numbers come from analyze.py's functions,
 unchanged. The model-level comparison is exploratory (pre-registration entry of 2026-12-20).
 
     paper_outputs.py RESULTS_DIR PAPER_DIR ANNOTATORS [final]      e.g. ... ABDEF
@@ -12,9 +13,11 @@ from scipy.stats import spearmanr, pearsonr
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 sys.path.insert(0, __file__.rsplit("/", 1)[0] + "/../analysis")
 import analyze as A
+from templates import start_from_templates
 
 results, paper, keep = sys.argv[1], sys.argv[2], sys.argv[3]
 final = len(sys.argv) > 4 and sys.argv[4] == "final"
+start_from_templates(paper)
 NAMES = {
     "FiQA2018": "FiQA-2018",
     "BrightEarthScienceRetrieval": "BRIGHT Earth Science",
@@ -30,7 +33,7 @@ cfg = dict(drop=set("ABCDEF") - set(keep), binary=False, exp=False, models=None)
 qs = A.question_scores(items, mg, rating, cfg)
 rng = np.random.default_rng(20261207)
 P = A.primary(qs, 0.05, rng)
-H3 = A.gap_correlation(qs, rng)
+H3 = A.gap_correlation(qs, rng, n=10_000)
 T = {t: A.primary([q for q in qs if q["item"]["task"] == t], 0.05, rng) for t in NAMES}
 pct = lambda v: f"{v:.0f}\\%"
 f2 = lambda v: f"{v:.2f}".replace("0.", ".", 1) if abs(v) >= 0.005 else ".00"
@@ -150,7 +153,7 @@ def selection(pick=lambda rows: rows):
 
 SEL = selection()
 brng = np.random.default_rng(20261220)
-boot = [selection(lambda rows: [rows[i] for i in brng.integers(0, len(rows), len(rows))]) for _ in range(2000)]
+boot = [selection(lambda rows: [rows[i] for i in brng.integers(0, len(rows), len(rows))]) for _ in range(10_000)]
 diff = lambda a, b: np.percentile([np.mean(x[a]) - np.mean(x[b]) for x in boot], [2.5, 97.5])
 f1 = lambda v: f"{v:.1f}"
 for k, name in (
@@ -226,44 +229,6 @@ body = (
 )
 open(f"{paper}/tables/study_tasks.tex", "w").write(tex[:a] + body + tex[b:])
 
-sel_row = lambda label, k: f"{label} & " + " & ".join(I(N[f"studySel{k}{c}"]) for c in ("Hit", "Loss", "Max")) + " \\\\"
-open(f"{paper}/tables/study_selection.tex", "w").write(
-    r"""\begin{table}[t]
-\centering\small
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lccc}
-\toprule
-& \textbf{Selects the} & \multicolumn{2}{c}{\textbf{Loss (points)}} \\
-\cmidrule(lr){3-4}
-\textbf{Model selected by} & \textbf{annotators' best} & Mean & Largest \\
-\midrule
-\multicolumn{4}{l}{\textit{Original queries}} \\
-"""
-    + "\\ours "
-    + sel_row("Gym", "Gym")
-    + "\n"
-    + sel_row("Labels", "Labels")
-    + "\n"
-    + sel_row("Overall ranking", "Overall")
-    + r"""
-\addlinespace
-\multicolumn{4}{l}{\textit{Synthetic queries}} \\
-"""
-    + "\\ours "
-    + sel_row("Gym", "SynGym")
-    + "\n"
-    + sel_row("Overall ranking", "SynOverall")
-    + r"""
-\bottomrule
-\end{tabular}
-\caption{\textbf{The arena selects the model that annotators rate best more often than the labels or the overall ranking do.} For each of the six tasks of our study, the model among the eight that each method scores highest, and how many points of nDCG@5 under the annotators' grades it is below the annotators' best model. Overall ranking: the same model on every task, Qwen3-Embedding-8B, which is first overall by the labels and by the arena."""
-    + ("" if final else r" \todo{interim numbers}")
-    + r"""}
-\label{tab:study_selection}
-\end{table}
-"""
-)
-
 # ---- figures
 import matplotlib
 
@@ -287,7 +252,6 @@ CW = 3.03
 
 def out(fig, name):
     fig.savefig(f"{paper}/figures/{name}.pdf")
-    fig.savefig(f"/tmp/{name}.png", dpi=300)
     plt.close(fig)
 
 

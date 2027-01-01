@@ -1,6 +1,6 @@
 """RCP-nDCG on the study's original queries, next to the arena and the labels (pre-registration entry of 2026-12-25)."""
 
-import os, sys
+import collections, json, os, sys
 from pathlib import Path
 import numpy as np, pandas as pd
 
@@ -58,21 +58,19 @@ print("(3) rcp vs labels, sided with rcp:", S(dis("rcp", "labels")), "| arena vs
 for t in A.TASKS:
     Q = [q for q in qs if q["item"]["task"] == t]
     print("(4)", t, *(f"{m} {S(ag(m), Q=Q)} |" for m in (G, "rcp", "labels")))
-r = np.random.default_rng(20261207)
+r = np.random.default_rng(20261207)  # the seed of analyze.py
 sep = 0
 ok = dict.fromkeys((G, "rcp", "labels"), 0)
-import collections
-
 loss = collections.defaultdict(list)
 for t in A.TASKS:
-    ho = A.gaps(qs, t, "original", "human", r)
+    ho = A.gaps(qs, t, "original", "human", r, n=10_000)
     ps = [p for p in ho if ho[p][1]]
     sep += len(ps)
     rows = [q for q in qs if q["item"]["task"] == t]
     mean = lambda k: {m: np.mean([q["sc"][k][m] for q in rows]) for m in rows[0]["lists"]}
     hm = mean("human")
     for m in ok:
-        gm = A.gaps(qs, t, "original", m, r)
+        gm = A.gaps(qs, t, "original", m, np.random.default_rng(0))  # only the sign of the gap is used
         ok[m] += sum(np.sign(gm[p][0]) == np.sign(ho[p][0]) for p in ps)
         s = mean(m)
         loss[m].append(round(100 * (max(hm.values()) - hm[max(s, key=s.get)]), 1))
@@ -90,3 +88,8 @@ print(
     ),
 )
 print("(7) loss", {m: (round(float(np.mean(v)), 2), v) for m, v in loss.items()})
+
+# what ../analysis/plot_rcp.py draws
+found = {n: A.boot_ratio(*c(ag(m)), rng()) for n, m in (("Labels", "labels"), ("RCP-nDCG", "rcp"), ("Arena", G))}
+found = {n: {k: float(v[k]) for k in ("est", "lo", "hi")} for n, v in found.items()}
+(H.parent / "tables" / "rcp_human_study.json").write_text(json.dumps(found, indent=1) + "\n")

@@ -1,8 +1,8 @@
 """Appendix figure: the same ranking with 10x fewer queries.
 
 Each point is one of the 28 models: its overall arena score (mean nDCG@10 with the judge's grades, over the 28 tasks;
-generated queries, JEV-27B) with all 100 queries per task against with 10 of them (drawn with seed 0). The band is a
-95% bootstrap interval of the fitted line. Inset: judge calls (graded documents) in each setting."""
+generated queries, JEV-27B) with all 100 queries per task against with 10 of them (drawn with seed 0). Prints the
+judge calls (graded documents) in each setting."""
 
 import matplotlib.pyplot as plt
 import numpy as np

@@ -1,0 +1,21 @@
+% The second row is from transfer_larmor.py; do not overwrite this file with paper_outputs.py.
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{5.8pt}
+\begin{tabular}{lccc}
+\toprule
+& \textbf{Best model} & \textbf{Mean} & \textbf{Largest} \\
+\textbf{Selected by} & \textbf{found} & \textbf{loss} & \textbf{loss} \\
+\midrule
+\multicolumn{4}{l}{\textit{Without labels, on synthetic queries}} \\[1pt]
+\ours Arena & 4 of 6 & 1.4 & 5.6 \\
+LARMOR & 1 of 6 & 4.8 & 11.6 \\
+\addlinespace[5pt]
+\multicolumn{4}{l}{\textit{With labels}} \\[1pt]
+The task's own labels & 3 of 6 & 5.2 & 14.6 \\
+Top model on MTEB & 1 of 6 & 4.8 & 10.6 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{A model selected on synthetic queries does well on the original ones.} Each method selects one of eight models on each of six tasks. Best model found: how often this is the annotators' best model. Loss: how far it scores below that model on the original queries, in points of nDCG@5.}
+\label{tab:study_selection}
+\end{table}

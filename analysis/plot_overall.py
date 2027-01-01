@@ -1,4 +1,4 @@
-"""Figure 1: the arena's overall ranking of the 28 models against the ranking from MTEB's labels on the same 28 tasks.
+"""Figure: the arena's overall ranking of the 28 models against the ranking from MTEB's labels on the same 28 tasks.
 
 A model's overall score is its mean over the tasks: the arena's score with generated queries (JEV-27B grading each
 document), and nDCG@10 on the task's own labels. Each point is one model; rho is the Spearman correlation."""
