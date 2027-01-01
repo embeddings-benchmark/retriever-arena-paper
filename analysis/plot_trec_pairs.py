@@ -4,7 +4,7 @@ arena picks NIST's winner. Pairs whose NIST scores differ significantly (paired 
 blue. The shaded half is where the arena picks the other model. Left: the arena on TREC's own queries; right: on 100
 queries it wrote itself. As Figure 7b of Schmidt et al.
 
-Reads data/trec_dl/pair_gaps.json, made by rcp-baseline/trecdl/significant_pairs.py."""
+Reads data/trec_dl/pair_gaps.json, made by experiments/trec_dl/significant_pairs.py."""
 
 import json
 

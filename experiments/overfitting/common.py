@@ -7,6 +7,9 @@ from pathlib import Path
 H = Path(os.environ.get("OVERFITTING_DATA", "work"))  # data, predictions and grades of this experiment
 R = Path(os.environ["ARENA_RUNS_LOCAL"])  # a local copy of mteb/retriever-arena-runs
 V = H / "v2"  # the models trained on test queries or on training queries
+for folder in (H, V):
+    for name in ("data", "preds", "grades", "out"):
+        (folder / name).mkdir(parents=True, exist_ok=True)
 TASKS = ["FiQA2018", "NFCorpus", "SciFact"]
 BASES = {
     "minilm": ("sentence-transformers/all-MiniLM-L6-v2", "", 256),

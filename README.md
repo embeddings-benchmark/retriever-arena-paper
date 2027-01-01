@@ -8,7 +8,7 @@ The analyses, figures and experiments behind the paper on [Retriever Arena](http
 | `tables/`, `figures/` | What those scripts write |
 | `data/` | Their inputs that are not in the repositories below |
 | `experiments/` | The experiments that made `data/`, described in [`experiments/README.md`](experiments/README.md) |
-| `human_study/` | Hashes of the human study's plan, recorded before the first rating |
+| `human_study/` | The human study: its plan, the ratings and the analyses, described in [`human_study/README.md`](human_study/README.md) |
 
 The arena's records are in [retriever-arena-results](https://github.com/embeddings-benchmark/retriever-arena-results). Its queries, search results, grades and verdicts are in [mteb/retriever-arena-runs](https://huggingface.co/datasets/mteb/retriever-arena-runs).
 

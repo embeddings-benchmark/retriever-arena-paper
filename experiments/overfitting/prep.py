@@ -49,3 +49,4 @@ for t in TASKS:
         meta=dict(ignore=c.ignore_identical_ids),
     ).items():
         (d / f"{n}.json").write_text(json.dumps(o))
+    (d / "heldout.jsonl").write_text("".join(json.dumps({"id": k, "text": v}) + "\n" for k, v in q["heldout"].items()))

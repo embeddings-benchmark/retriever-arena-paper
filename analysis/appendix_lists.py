@@ -7,7 +7,7 @@
 
 Corpus and query counts are in data/task_sizes.json, counted with retriever_arena.corpus.load on the corpus each record names
 (`python appendix_lists.py --count` recounts them). Citations were checked against each paper's own record (ACL
-Anthology, DBLP, arXiv, the publisher); the sources are listed in data/citations.md.
+Anthology, DBLP, arXiv, the publisher).
 BEIR, which all ten MTEB(eng, v2) tasks and NFCorpus and SciFact come from, is cited in the text."""
 
 import json
@@ -70,6 +70,8 @@ MODEL_CITES = {
     "thenlper/gte-small": "li2023gte",
 }
 
+# values that the pinned mteb version has wrong
+CORRECTED = {("BAAI/bge-small-en-v1.5", "embed_dim"): 384, ("intfloat/multilingual-e5-large-instruct", "max_tokens"): 512}
 OTHER = ["SciFact", "NFCorpus", "FinQARetrieval", "AppsRetrieval", "AILACasedocs", "CUREv1"]  # as in appendix_tables
 GROUPS = [("MTEB(eng, v2)", [t for t in TASKS if not t.startswith("Bright") and t not in OTHER]),
           ("BRIGHT", [t for t in TASKS if t.startswith("Bright")]),
@@ -140,10 +142,10 @@ def models_table():
              r"\textbf{Model} & \textbf{Source} & \textbf{Params} & \textbf{Dim} & \textbf{Max len} \\", r"\midrule"]
     for m in names:
         meta = metas[m]
-        dim = meta.embed_dim
+        dim = CORRECTED.get((m, "embed_dim"), meta.embed_dim)
         dim = max(dim) if isinstance(dim, list) else dim
         dim = "--" if dim is None else f"{dim:,}"
-        tokens = meta.max_tokens
+        tokens = CORRECTED.get((m, "max_tokens"), meta.max_tokens)
         tokens = "--" if tokens is None else ("any" if tokens == float("inf") else f"{int(tokens):,}")
         name = m.split("/")[-1].replace("_", r"\_")
         lines.append(rf"{name} & {cite(MODEL_CITES, m)} & {size(meta.n_parameters)} & {dim} & {tokens} \\")

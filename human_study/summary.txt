@@ -1,0 +1,15 @@
+seed 20261207
+questions 360  rounds 3  attention checks 60
+FiQA2018                     questions 60  results/question 19.0  words/question 3128
+BrightEarthScienceRetrieval  questions 60  results/question 20.1  words/question 2408
+BrightBiologyRetrieval       questions 60  results/question 20.7  words/question 1768
+HotpotQAHardNegatives        questions 60  results/question 18.7  words/question 1289
+FEVERHardNegatives           questions 60  results/question 16.5  words/question 2830
+ClimateFEVERHardNegatives    questions 60  results/question 17.1  words/question 4447
+annotator A: questions 180 (121 original)  ratings 3403  attention 30  words per round (thousands) 142 173 163  all 478k
+annotator B: questions 180 (119 original)  ratings 3367  attention 30  words per round (thousands) 140 180 154  all 474k
+annotator C: questions 180 (120 original)  ratings 3326  attention 30  words per round (thousands) 143 166 155  all 464k
+annotator D: questions 180 (121 original)  ratings 3327  attention 30  words per round (thousands) 146 174 168  all 487k
+annotator E: questions 180 (119 original)  ratings 3379  attention 30  words per round (thousands) 147 163 165  all 475k
+annotator F: questions 180 (120 original)  ratings 3379  attention 30  words per round (thousands) 152 173 154  all 478k
+ratings per question 3; questions shared by each pair of annotators: AB=72 AC=72 AD=72 AE=72 AF=72 BC=72 BD=72 BE=72 BF=72 CD=72 CE=72 CF=72 DE=72 DF=72 EF=72

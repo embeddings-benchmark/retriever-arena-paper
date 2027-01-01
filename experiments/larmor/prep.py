@@ -9,6 +9,7 @@ from retriever_arena import corpus as cm
 
 G = os.environ["ARENA_RUNS_LOCAL"] + "/"
 W = os.environ.get("LARMOR_DATA", "work")
+os.makedirs(W, exist_ok=True)
 T = [
     "FiQA2018",
     "BrightEarthScienceRetrieval",

@@ -5,7 +5,7 @@ task, averaged over the 28 tasks, with a 95% bootstrap interval over tasks.
 
 Third judging method: RCP-nDCG (Schmidt et al.), run with its own recipe unchanged (gpt-oss-120b, listwise tournament
 and rubric, calibration) on the pools of the tasks' own queries; each model's mean RCP-nDCG@10 per task is in
-data/rcp/ratings.json (from rcp-baseline)."""
+data/rcp/ratings.json (from experiments/rcp)."""
 
 import json
 

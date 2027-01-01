@@ -2,7 +2,7 @@
 name = "retriever-arena-paper"
 version = "0"
 description = "Analyses behind the Retriever Arena paper"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
     "retriever-arena @ git+https://github.com/embeddings-benchmark/retriever-arena",
     "datasets==5.0.1",
